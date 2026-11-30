@@ -1392,10 +1392,21 @@ export interface components {
     /** @description Owner added without changing other owners */
     OwnerCreated: {
       headers: {
+        /** @description Canonical nested owner URL, with the owner's user ID as the final path segment. */
+        Location?: string;
         [name: string]: unknown;
       };
       content: {
         "application/json": components["schemas"]["OwnerResponse"];
+      };
+    };
+    /** @description Ownership removed. The response contains the deleted relationship ID, not the user ID. */
+    OwnerRemoved: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["EntityDeleteResponse"];
       };
     };
     /** @description Parent, eligible organization member, or relationship not found */
@@ -1695,13 +1706,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Ownership removed */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
+      200: components["responses"]["OwnerRemoved"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       404: components["responses"]["OwnerNotFound"];
@@ -2902,13 +2907,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Ownership removed */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
+      200: components["responses"]["OwnerRemoved"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       404: components["responses"]["OwnerNotFound"];
@@ -2971,13 +2970,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Ownership removed */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
+      200: components["responses"]["OwnerRemoved"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       404: components["responses"]["OwnerNotFound"];

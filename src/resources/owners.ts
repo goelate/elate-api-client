@@ -1,6 +1,7 @@
 import { listPaginated } from "./base";
 import type { ElateRequestExecutor } from "../request";
 import type {
+  EntityDeleteResponse,
   OwnerCollectionResponse,
   OwnerCreateRequest,
   OwnerResponse,
@@ -42,7 +43,7 @@ export class OwnersResource {
     resourceType: OwnerResourceType,
     recordId: number,
     userId: number,
-  ): Promise<void> {
+  ): Promise<EntityDeleteResponse> {
     return this.request({
       method: "DELETE",
       path: `${this.path(resourceType, recordId)}/${userId}`,

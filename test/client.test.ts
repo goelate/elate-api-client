@@ -52,12 +52,13 @@ describe("ElateClient", () => {
         metadata: { page: 0, limit: 25 },
       };
       const single = { entity, results: owner };
+      const removed = { entity, results: { id: owner.id } };
       const fetch = vi
         .fn<typeof globalThis.fetch>()
         .mockResolvedValueOnce(jsonResponse(list))
         .mockResolvedValueOnce(jsonResponse(single, { status: 201 }))
         .mockResolvedValueOnce(jsonResponse(single))
-        .mockResolvedValueOnce(new Response(null, { status: 204 }))
+        .mockResolvedValueOnce(jsonResponse(removed))
         .mockResolvedValueOnce(new Response(null, { status: 404 }));
       const client = new ElateClient({
         baseUrl: "https://api.goelate.com",
@@ -75,9 +76,9 @@ describe("ElateClient", () => {
       await expect(client.owners.add(resource, 123, 42)).resolves.toEqual(
         single,
       );
-      await expect(
-        client.owners.remove(resource, 123, 42),
-      ).resolves.toBeUndefined();
+      await expect(client.owners.remove(resource, 123, 42)).resolves.toEqual(
+        removed,
+      );
       await expect(
         client.owners.remove(resource, 123, 42),
       ).rejects.toMatchObject({
