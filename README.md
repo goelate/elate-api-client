@@ -91,6 +91,7 @@ The client exposes these resource groups:
 - `resolutions`
 - `themes`
 - `tactics`
+- `owners`
 - `groups`
 - `savedViews`
 - `users`
