@@ -26,7 +26,8 @@ export class OwnersResource {
     );
   }
 
-  add(
+  /** Creates the relationship or returns it if it already exists. */
+  create(
     resourceType: OwnerResourceType,
     recordId: number,
     userId: number,
@@ -39,7 +40,8 @@ export class OwnersResource {
     });
   }
 
-  remove(
+  /** Deletes the relationship for the given user ID. */
+  delete(
     resourceType: OwnerResourceType,
     recordId: number,
     userId: number,

@@ -91,7 +91,7 @@ The client exposes these resource groups:
 - `resolutions`
 - `themes`
 - `tactics`
-- `owners` — `list`, `add`, and `remove` owners for objectives, metrics, and tactics.
+- `owners`
 - `groups`
 - `savedViews`
 - `users`

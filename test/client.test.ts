@@ -70,17 +70,17 @@ describe("ElateClient", () => {
       await expect(
         client.owners.list(resource, 123, { page: 0, limit: 25 }),
       ).resolves.toEqual(list);
-      await expect(client.owners.add(resource, 123, 42)).resolves.toEqual(
+      await expect(client.owners.create(resource, 123, 42)).resolves.toEqual(
         single,
       );
-      await expect(client.owners.add(resource, 123, 42)).resolves.toEqual(
+      await expect(client.owners.create(resource, 123, 42)).resolves.toEqual(
         single,
       );
-      await expect(client.owners.remove(resource, 123, 42)).resolves.toEqual(
+      await expect(client.owners.delete(resource, 123, 42)).resolves.toEqual(
         removed,
       );
       await expect(
-        client.owners.remove(resource, 123, 42),
+        client.owners.delete(resource, 123, 42),
       ).rejects.toMatchObject({
         status: 404,
       });
