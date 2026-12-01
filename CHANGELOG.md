@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Add owners resource to the API client
+
 ## 1.1.4
 
 - Add full CRUD support for Objective and Tactic resolutions
