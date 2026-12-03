@@ -85,6 +85,7 @@ await elate.metrics.list({
 The client exposes these resource groups:
 
 - `objectives`
+- `objectiveMetrics`
 - `metrics`
 - `goals`
 - `comments`

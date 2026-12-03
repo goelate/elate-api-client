@@ -80,6 +80,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/objectives/{objective_id}/objective_metrics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveMetricObjectiveId"];
+      };
+      cookie?: never;
+    };
+    /**
+     * List objective metrics
+     * @description Returns visible objective metrics in ascending stored order, with ties ordered by objective metric ID and null positions last.
+     */
+    get: operations["listObjectiveMetrics"];
+    put?: never;
+    /**
+     * Add an existing metric to an objective
+     * @description A new objective metric appends to the objective's metric order. Creating it requires permission to extend the metric's goal range, since the objective's dates can extend that range.
+     */
+    post: operations["createObjectiveMetric"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/objectives/{objective_id}/objective_metrics/{metric_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveMetricObjectiveId"];
+        /** @description ID of the metric, rather than the objective metric record. */
+        metric_id: number;
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a metric from an objective without deleting the metric */
+    delete: operations["removeObjectiveMetric"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/metrics": {
     parameters: {
       query?: never;
@@ -1157,6 +1204,28 @@ export interface components {
       results?: components["schemas"]["User"][];
       metadata?: components["schemas"]["PaginationMetadata"];
     };
+    ObjectiveMetricCreateRequest: {
+      objective_metric: {
+        metric_id: number;
+      };
+    };
+    ObjectiveMetric: {
+      objectiveId: number;
+      metricId: number;
+      /** @description Stored position within the objective. Older objective metrics may have no stored position. */
+      order: number | null;
+    };
+    ObjectiveMetricResponse: {
+      /** @enum {string} */
+      entity: "objective_metrics";
+      results: components["schemas"]["ObjectiveMetric"];
+    };
+    ObjectiveMetricCollectionResponse: {
+      /** @enum {string} */
+      entity: "objective_metrics";
+      results: components["schemas"]["ObjectiveMetric"][];
+      metadata: components["schemas"]["PaginationMetadata"];
+    };
     OwnerCreateRequest: {
       owner: {
         user_id: number;
@@ -1371,6 +1440,25 @@ export interface components {
     };
   };
   responses: {
+    /** @description Active objective, active metric, or objective metric not found in the token organization */
+    ObjectiveMetricNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content?: never;
+    };
+    /** @description Validation failed */
+    ObjectiveMetricValidationError: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": {
+          message: string;
+          errors: components["schemas"]["ValidationErrors"];
+        };
+      };
+    };
     /** @description Visible owners in the token organization */
     OwnerListResponse: {
       headers: {
@@ -1461,6 +1549,7 @@ export interface components {
   parameters: {
     OAuthClientId: string;
     OAuthRedirectUri: string;
+    ObjectiveMetricObjectiveId: number;
     OwnerParentId: number;
     /** @description User ID of the owner, not the relationship ID. */
     OwnerUserId: number;
@@ -1711,6 +1800,115 @@ export interface operations {
       403: components["responses"]["ForbiddenResponse"];
       404: components["responses"]["OwnerNotFound"];
       422: components["responses"]["OwnerValidationError"];
+    };
+  };
+  listObjectiveMetrics: {
+    parameters: {
+      query: {
+        /** @description Zero-based page number. */
+        "page[page]": components["parameters"]["PagePageParam"];
+        /** @description Number of records per page. Maximum 500. */
+        "page[limit]": components["parameters"]["PageLimitParam"];
+      };
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveMetricObjectiveId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paginated objective metrics */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObjectiveMetricCollectionResponse"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ObjectiveMetricNotFound"];
+      422: components["responses"]["ObjectiveMetricValidationError"];
+    };
+  };
+  createObjectiveMetric: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveMetricObjectiveId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ObjectiveMetricCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Existing objective metric */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObjectiveMetricResponse"];
+        };
+      };
+      /** @description Objective metric created */
+      201: {
+        headers: {
+          /** @description Canonical objective metric URL, ending in the metric ID. */
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObjectiveMetricResponse"];
+        };
+      };
+      /** @description Invalid objective metric payload */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorMessage"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ObjectiveMetricNotFound"];
+      422: components["responses"]["ObjectiveMetricValidationError"];
+    };
+  };
+  removeObjectiveMetric: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveMetricObjectiveId"];
+        /** @description ID of the metric, rather than the objective metric record. */
+        metric_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Objective metric removed. The response contains the deleted objective metric record's ID. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntityDeleteResponse"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ObjectiveMetricNotFound"];
+      422: components["responses"]["ObjectiveMetricValidationError"];
     };
   };
   listMetrics: {

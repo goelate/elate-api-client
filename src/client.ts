@@ -3,6 +3,7 @@ import { CommentsResource } from "./resources/comments";
 import { GoalsResource } from "./resources/goals";
 import { GroupsResource } from "./resources/groups";
 import { MetricsResource } from "./resources/metrics";
+import { ObjectiveMetricsResource } from "./resources/objective-metrics";
 import { ObjectivesResource } from "./resources/objectives";
 import { OwnersResource } from "./resources/owners";
 import { ReportsResource } from "./resources/reports";
@@ -23,6 +24,8 @@ import type { ElateClientOptions } from "./types";
 export class ElateClient {
   /** Objectives API methods. */
   readonly objectives: ObjectivesResource;
+  /** Metrics attached to objectives. */
+  readonly objectiveMetrics: ObjectiveMetricsResource;
   /** Owner relationship API methods for objectives, metrics, and tactics. */
   readonly owners: OwnersResource;
   /** Metrics API methods. */
@@ -66,6 +69,7 @@ export class ElateClient {
     const request = this.requestClient.request.bind(this.requestClient);
 
     this.objectives = new ObjectivesResource(request);
+    this.objectiveMetrics = new ObjectiveMetricsResource(request);
     this.owners = new OwnersResource(request);
     this.metrics = new MetricsResource(request);
     this.goals = new GoalsResource(request);
