@@ -33,6 +33,14 @@ export type OwnerResponse = components["schemas"]["OwnerResponse"];
 export type OwnerCollectionResponse =
   components["schemas"]["OwnerCollectionResponse"];
 
+export type ObjectiveMetric = components["schemas"]["ObjectiveMetric"];
+export type ObjectiveMetricCreateRequest =
+  components["schemas"]["ObjectiveMetricCreateRequest"];
+export type ObjectiveMetricResponse =
+  components["schemas"]["ObjectiveMetricResponse"];
+export type ObjectiveMetricCollectionResponse =
+  components["schemas"]["ObjectiveMetricCollectionResponse"];
+
 export type Objective = components["schemas"]["Objective"];
 export type ObjectiveCreateRequest =
   components["schemas"]["ObjectiveCreateRequest"];

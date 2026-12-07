@@ -106,6 +106,65 @@ describe("ElateClient", () => {
     },
   );
 
+  it("lists objective metrics and creates and removes them by metric ID", async () => {
+    const endpoint =
+      "https://api.goelate.com/api/v1/objectives/123/objective_metrics";
+    const entity = "objective_metrics";
+    const objectiveMetric = { objectiveId: 123, metricId: 42, order: 0 };
+    const list = {
+      entity,
+      results: [objectiveMetric],
+      metadata: { page: 0, limit: 25 },
+    };
+    const created = { entity, results: objectiveMetric };
+    const removed = { entity, results: { id: 7 } };
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(jsonResponse(list))
+      .mockResolvedValueOnce(jsonResponse(created, { status: 201 }))
+      .mockResolvedValueOnce(jsonResponse(removed))
+      .mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const client = new ElateClient({
+      baseUrl: "https://api.goelate.com",
+      apiKey: "test-key",
+      fetch,
+    });
+
+    await expect(
+      client.objectiveMetrics.list(123, { page: 0, limit: 25 }),
+    ).resolves.toEqual(list);
+    await expect(client.objectiveMetrics.create(123, 42)).resolves.toEqual(
+      created,
+    );
+    await expect(client.objectiveMetrics.delete(123, 42)).resolves.toEqual(
+      removed,
+    );
+    await expect(client.objectiveMetrics.delete(123, 42)).rejects.toMatchObject(
+      {
+        status: 404,
+      },
+    );
+
+    expect(fetch).toHaveBeenNthCalledWith(
+      1,
+      `${endpoint}?page%5Bpage%5D=0&page%5Blimit%5D=25`,
+      expect.objectContaining({ method: "GET" }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      2,
+      endpoint,
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ objective_metric: { metric_id: 42 } }),
+      }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      3,
+      `${endpoint}/42`,
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
+
   it("sends auth headers and bracketed pagination query parameters", async () => {
     const fetchImpl = createFetch(
       jsonResponse({
