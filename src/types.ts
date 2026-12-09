@@ -33,6 +33,14 @@ export type OwnerResponse = components["schemas"]["OwnerResponse"];
 export type OwnerCollectionResponse =
   components["schemas"]["OwnerCollectionResponse"];
 
+export type Tag = components["schemas"]["Tag"];
+export type TagCreateRequest = components["schemas"]["TagCreateRequest"];
+export type TagUpdateRequest = components["schemas"]["TagUpdateRequest"];
+export type TagAttachRequest = components["schemas"]["TagAttachRequest"];
+export type TagResponse = components["schemas"]["TagResponse"];
+export type TagCollectionResponse =
+  components["schemas"]["TagCollectionResponse"];
+
 export type ObjectiveMetric = components["schemas"]["ObjectiveMetric"];
 export type ObjectiveMetricCreateRequest =
   components["schemas"]["ObjectiveMetricCreateRequest"];
@@ -143,4 +151,6 @@ export type PaginationMetadata = components["schemas"]["PaginationMetadata"];
 export type ErrorUnauthorized = components["schemas"]["ErrorUnauthorized"];
 export type ErrorMessage = components["schemas"]["ErrorMessage"];
 export type ValidationErrors = components["schemas"]["ValidationErrors"];
+export type ValidationErrorEnvelope =
+  components["schemas"]["ValidationErrorEnvelope"];
 export type ErrorResponse = components["schemas"]["ErrorResponse"];
