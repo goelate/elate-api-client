@@ -156,16 +156,16 @@ describe("ElateClient", () => {
         client.entityTags.list(resource, 123, { page: 0, limit: 25 }),
       ).resolves.toEqual(tagCollection);
       await expect(
-        client.entityTags.attach(resource, 123, 42),
+        client.entityTags.create(resource, 123, 42),
       ).resolves.toEqual(tagResponse);
       await expect(
-        client.entityTags.attach(resource, 123, 42),
+        client.entityTags.create(resource, 123, 42),
       ).resolves.toEqual(tagResponse);
       await expect(
-        client.entityTags.detach(resource, 123, 42),
+        client.entityTags.delete(resource, 123, 42),
       ).resolves.toEqual(detached);
       await expect(
-        client.entityTags.detach(resource, 123, 42),
+        client.entityTags.delete(resource, 123, 42),
       ).rejects.toMatchObject({ status: 404 });
 
       expect(fetch).toHaveBeenNthCalledWith(

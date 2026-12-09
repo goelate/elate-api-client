@@ -26,8 +26,8 @@ export class EntityTagsResource {
     );
   }
 
-  /** Attaches an existing tag, or returns it if already attached. */
-  attach(
+  /** Creates the relationship, or returns the tag if already attached. */
+  create(
     resourceType: TagResourceType,
     recordId: number,
     tagId: number,
@@ -40,8 +40,8 @@ export class EntityTagsResource {
     });
   }
 
-  /** Removes the attachment and returns the ID of the preserved tag. */
-  detach(
+  /** Deletes the relationship and returns the ID of the preserved tag. */
+  delete(
     resourceType: TagResourceType,
     recordId: number,
     tagId: number,

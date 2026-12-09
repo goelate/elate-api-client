@@ -104,23 +104,6 @@ Most resources support `list`, `create`, `get`, `update`, and `delete` methods.
 Resolution listing requires exactly one of `objectiveId` or `tacticId`; its
 create and update methods use the public API's `resolution` request envelope.
 
-### Tags
-
-Use `tags` to list, get, create, update, and delete organization tags. Use `entityTags`
-to list, attach, or detach tags on `objectives`, `metrics`, or `tactics`.
-An update changes only the fields you supply. Detaching preserves the tag and
-any other attachments. Deleting a tag hides it from all tag lists.
-
-```ts
-const { results: tag } = await elate.tags.create({
-  tag: { name: "Priority", color: "#3366FF" },
-});
-await elate.entityTags.attach("objectives", 123, tag.id);
-await elate.tags.update(tag.id, { tag: { name: "High priority" } });
-await elate.entityTags.list("objectives", 123, { page: 0, limit: 25 });
-await elate.entityTags.detach("objectives", 123, tag.id);
-```
-
 ## Error Handling
 
 Non-2xx responses throw `ElateApiError`.
