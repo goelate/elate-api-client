@@ -93,6 +93,8 @@ The client exposes these resource groups:
 - `themes`
 - `tactics`
 - `owners`
+- `tags`
+- `entityTags`
 - `groups`
 - `savedViews`
 - `users`

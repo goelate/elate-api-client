@@ -1,5 +1,6 @@
 import { CheckpointsResource } from "./resources/checkpoints";
 import { CommentsResource } from "./resources/comments";
+import { EntityTagsResource } from "./resources/entity-tags";
 import { GoalsResource } from "./resources/goals";
 import { GroupsResource } from "./resources/groups";
 import { MetricsResource } from "./resources/metrics";
@@ -10,6 +11,7 @@ import { ReportsResource } from "./resources/reports";
 import { ResolutionsResource } from "./resources/resolutions";
 import { SavedViewsResource } from "./resources/saved-views";
 import { TacticsResource } from "./resources/tactics";
+import { TagsResource } from "./resources/tags";
 import { ThemesResource } from "./resources/themes";
 import { UsersResource } from "./resources/users";
 import { ElateRequestClient } from "./request";
@@ -28,6 +30,10 @@ export class ElateClient {
   readonly objectiveMetrics: ObjectiveMetricsResource;
   /** Owner relationship API methods for objectives, metrics, and tactics. */
   readonly owners: OwnersResource;
+  /** Organization tag API methods. */
+  readonly tags: TagsResource;
+  /** Tag relationships for objectives, metrics, and tactics. */
+  readonly entityTags: EntityTagsResource;
   /** Metrics API methods. */
   readonly metrics: MetricsResource;
   /** Goals API methods. */
@@ -71,6 +77,8 @@ export class ElateClient {
     this.objectives = new ObjectivesResource(request);
     this.objectiveMetrics = new ObjectiveMetricsResource(request);
     this.owners = new OwnersResource(request);
+    this.tags = new TagsResource(request);
+    this.entityTags = new EntityTagsResource(request);
     this.metrics = new MetricsResource(request);
     this.goals = new GoalsResource(request);
     this.comments = new CommentsResource(request);

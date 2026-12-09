@@ -516,6 +516,180 @@ export interface paths {
     patch: operations["updateGroup"];
     trace?: never;
   };
+  "/api/v1/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List tags in the authenticated organization */
+    get: operations["listTags"];
+    put?: never;
+    /** Create a tag */
+    post: operations["createTag"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tags/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["TagId"];
+      };
+      cookie?: never;
+    };
+    /** Get a tag */
+    get: operations["getTag"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a tag
+     * @description Soft-deletes the tag and hides it from tag lists, including lists of attached tags.
+     */
+    delete: operations["deleteTag"];
+    options?: never;
+    head?: never;
+    /**
+     * Update a tag's name or color
+     * @description Omitted fields are preserved. Set color to null to clear it.
+     */
+    patch: operations["updateTag"];
+    trace?: never;
+  };
+  "/api/v1/objectives/{id}/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    /** List tags attached to an objective */
+    get: operations["listObjectiveTags"];
+    put?: never;
+    /** Attach an existing tag to an objective */
+    post: operations["attachObjectiveTag"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/objectives/{id}/tags/{tag_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+        /** @description ID of the tag to detach. */
+        tag_id: components["parameters"]["AttachedTagId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Detach a tag from an objective */
+    delete: operations["detachObjectiveTag"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/metrics/{id}/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    /** List tags attached to a metric */
+    get: operations["listMetricTags"];
+    put?: never;
+    /** Attach an existing tag to a metric */
+    post: operations["attachMetricTag"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/metrics/{id}/tags/{tag_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+        /** @description ID of the tag to detach. */
+        tag_id: components["parameters"]["AttachedTagId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Detach a tag from a metric */
+    delete: operations["detachMetricTag"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tactics/{id}/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    /** List tags attached to a tactic */
+    get: operations["listTacticTags"];
+    put?: never;
+    /** Attach an existing tag to a tactic */
+    post: operations["attachTacticTag"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/tactics/{id}/tags/{tag_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+        /** @description ID of the tag to detach. */
+        tag_id: components["parameters"]["AttachedTagId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Detach a tag from a tactic */
+    delete: operations["detachTacticTag"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/saved_views": {
     parameters: {
       query?: never;
@@ -703,6 +877,38 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    Tag: {
+      id: number;
+      name: string;
+      color: string | null;
+      organizationId: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    TagCreateRequest: {
+      tag: components["schemas"]["TagNamedAttributes"];
+    };
+    TagUpdateRequest: {
+      tag: components["schemas"]["TagUpdateAttributes"];
+    };
+    TagAttachRequest: {
+      tag: {
+        tag_id: number;
+      };
+    };
+    TagResponse: {
+      /** @enum {string} */
+      entity: "tags";
+      results: components["schemas"]["Tag"];
+    };
+    TagCollectionResponse: {
+      /** @enum {string} */
+      entity: "tags";
+      results: components["schemas"]["Tag"][];
+      metadata: components["schemas"]["PaginationMetadata"];
+    };
     OAuthAuthorizationServerMetadata: {
       /** Format: uri */
       issuer: string;
@@ -1290,6 +1496,10 @@ export interface components {
     ValidationErrors: {
       [key: string]: string[];
     };
+    ValidationErrorEnvelope: {
+      message: string;
+      errors: components["schemas"]["ValidationErrors"];
+    };
     ErrorResponse: {
       /** @example forbidden */
       code: string;
@@ -1425,6 +1635,14 @@ export interface components {
     TacticCreateAttributes: components["schemas"]["TacticAttributes"] & {
       name: string;
     };
+    TagNamedAttributes: {
+      name: string;
+      color?: string | null;
+    };
+    TagUpdateAttributes: {
+      name?: string;
+      color?: string | null;
+    };
     UserAttributes: {
       /** Format: email */
       email?: string;
@@ -1440,6 +1658,89 @@ export interface components {
     };
   };
   responses: {
+    /** @description Active tags in ascending tag ID order */
+    TagList: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["TagCollectionResponse"];
+      };
+    };
+    /** @description Tag details */
+    TagDetails: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["TagResponse"];
+      };
+    };
+    /** @description Tag created */
+    TagCreated: {
+      headers: {
+        /** @description URL of the new tag */
+        Location?: string;
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["TagResponse"];
+      };
+    };
+    /** @description Tag attached to the record */
+    TagAttached: {
+      headers: {
+        /** @description Canonical URL of the attached tag */
+        Location?: string;
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["TagResponse"];
+      };
+    };
+    /** @description Tag was already attached to the record */
+    TagAlreadyAttached: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["TagResponse"];
+      };
+    };
+    /** @description Tag detached. The returned ID identifies the tag, which still exists. */
+    TagDetached: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["EntityDeleteResponse"];
+      };
+    };
+    /** @description The tag, record, or association is missing, discarded, or outside the token organization */
+    TagNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content?: never;
+    };
+    /** @description The tag payload must be a JSON object */
+    InvalidTagPayload: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ErrorMessage"];
+      };
+    };
+    /** @description Invalid tag attributes, attachment ID, or pagination */
+    TagValidationError: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ValidationErrorEnvelope"];
+      };
+    };
     /** @description Active objective, active metric, or objective metric not found in the token organization */
     ObjectiveMetricNotFound: {
       headers: {
@@ -1453,10 +1754,7 @@ export interface components {
         [name: string]: unknown;
       };
       content: {
-        "application/json": {
-          message: string;
-          errors: components["schemas"]["ValidationErrors"];
-        };
+        "application/json": components["schemas"]["ValidationErrorEnvelope"];
       };
     };
     /** @description Visible owners in the token organization */
@@ -1547,6 +1845,11 @@ export interface components {
     };
   };
   parameters: {
+    TagId: number;
+    /** @description ID of the objective, metric, or tactic. */
+    TaggedRecordId: number;
+    /** @description ID of the tag to detach. */
+    AttachedTagId: number;
     OAuthClientId: string;
     OAuthRedirectUri: string;
     ObjectiveMetricObjectiveId: number;
@@ -1568,6 +1871,11 @@ export interface components {
     SortDirectionParam: "asc" | "desc";
   };
   requestBodies: {
+    AttachTag: {
+      content: {
+        "application/json": components["schemas"]["TagAttachRequest"];
+      };
+    };
     AddOwner: {
       content: {
         "application/json": components["schemas"]["OwnerCreateRequest"];
@@ -3329,6 +3637,310 @@ export interface operations {
           "application/json": components["schemas"]["ValidationErrors"];
         };
       };
+    };
+  };
+  listTags: {
+    parameters: {
+      query: {
+        /** @description Zero-based page number. */
+        "page[page]": components["parameters"]["PagePageParam"];
+        /** @description Number of records per page. Maximum 500. */
+        "page[limit]": components["parameters"]["PageLimitParam"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["TagList"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  createTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TagCreateRequest"];
+      };
+    };
+    responses: {
+      201: components["responses"]["TagCreated"];
+      400: components["responses"]["InvalidTagPayload"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  getTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["TagId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["TagDetails"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+    };
+  };
+  deleteTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["TagId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Tag deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntityDeleteResponse"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  updateTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components["parameters"]["TagId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TagUpdateRequest"];
+      };
+    };
+    responses: {
+      200: components["responses"]["TagDetails"];
+      400: components["responses"]["InvalidTagPayload"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  listObjectiveTags: {
+    parameters: {
+      query: {
+        /** @description Zero-based page number. */
+        "page[page]": components["parameters"]["PagePageParam"];
+        /** @description Number of records per page. Maximum 500. */
+        "page[limit]": components["parameters"]["PageLimitParam"];
+      };
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["TagList"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  attachObjectiveTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    requestBody: components["requestBodies"]["AttachTag"];
+    responses: {
+      200: components["responses"]["TagAlreadyAttached"];
+      201: components["responses"]["TagAttached"];
+      400: components["responses"]["InvalidTagPayload"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  detachObjectiveTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+        /** @description ID of the tag to detach. */
+        tag_id: components["parameters"]["AttachedTagId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["TagDetached"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  listMetricTags: {
+    parameters: {
+      query: {
+        /** @description Zero-based page number. */
+        "page[page]": components["parameters"]["PagePageParam"];
+        /** @description Number of records per page. Maximum 500. */
+        "page[limit]": components["parameters"]["PageLimitParam"];
+      };
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["TagList"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  attachMetricTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    requestBody: components["requestBodies"]["AttachTag"];
+    responses: {
+      200: components["responses"]["TagAlreadyAttached"];
+      201: components["responses"]["TagAttached"];
+      400: components["responses"]["InvalidTagPayload"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  detachMetricTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+        /** @description ID of the tag to detach. */
+        tag_id: components["parameters"]["AttachedTagId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["TagDetached"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  listTacticTags: {
+    parameters: {
+      query: {
+        /** @description Zero-based page number. */
+        "page[page]": components["parameters"]["PagePageParam"];
+        /** @description Number of records per page. Maximum 500. */
+        "page[limit]": components["parameters"]["PageLimitParam"];
+      };
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["TagList"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  attachTacticTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+      };
+      cookie?: never;
+    };
+    requestBody: components["requestBodies"]["AttachTag"];
+    responses: {
+      200: components["responses"]["TagAlreadyAttached"];
+      201: components["responses"]["TagAttached"];
+      400: components["responses"]["InvalidTagPayload"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
+    };
+  };
+  detachTacticTag: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description ID of the objective, metric, or tactic. */
+        id: components["parameters"]["TaggedRecordId"];
+        /** @description ID of the tag to detach. */
+        tag_id: components["parameters"]["AttachedTagId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["TagDetached"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["TagNotFound"];
+      422: components["responses"]["TagValidationError"];
     };
   };
   listSavedViews: {

@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import packageJson from "../package.json" with { type: "json" };
 import { ElateClient, ElateApiError } from "../src";
+import type {
+  Tag,
+  TagCollectionResponse,
+  TagResourceType,
+  TagResponse,
+} from "../src";
 
 function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -25,10 +31,165 @@ function firstFetchCall(fetchImpl: typeof fetch): [string, RequestInit] {
   return call as [string, RequestInit];
 }
 
+const priorityTag = {
+  id: 42,
+  name: "Priority",
+  color: "#3366FF",
+  organizationId: 7,
+  createdAt: "2026-01-01T00:00:00Z",
+  updatedAt: "2026-01-01T00:00:00Z",
+} satisfies Tag;
+const tagResponse = {
+  entity: "tags",
+  results: priorityTag,
+} satisfies TagResponse;
+const tagCollection = {
+  entity: "tags",
+  results: [priorityTag],
+  metadata: { page: 0, limit: 25 },
+} satisfies TagCollectionResponse;
+
 describe("ElateClient", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
+
+  it("lists, gets, creates, partially updates, and deletes organization tags", async () => {
+    const endpoint = "https://api.goelate.com/api/v1/tags";
+    const renamed = {
+      ...tagResponse,
+      results: { ...priorityTag, name: "Urgent" },
+    };
+    const cleared = {
+      ...renamed,
+      results: { ...renamed.results, color: null },
+    };
+    const deleted = { entity: "tags", results: { id: 42 } };
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockResolvedValueOnce(jsonResponse(tagCollection))
+      .mockResolvedValueOnce(jsonResponse(tagResponse))
+      .mockResolvedValueOnce(jsonResponse(tagResponse, { status: 201 }))
+      .mockResolvedValueOnce(jsonResponse(renamed))
+      .mockResolvedValueOnce(jsonResponse(cleared))
+      .mockResolvedValueOnce(jsonResponse(deleted));
+    const client = new ElateClient({
+      baseUrl: "https://api.goelate.com",
+      apiKey: "test-key",
+      fetch,
+    });
+    const create = {
+      tag: { name: priorityTag.name, color: priorityTag.color },
+    };
+    const rename = { tag: { name: "Urgent" } };
+    const clearColor = { tag: { color: null } };
+
+    await expect(client.tags.list({ page: 0, limit: 25 })).resolves.toEqual(
+      tagCollection,
+    );
+    await expect(client.tags.get(42)).resolves.toEqual(tagResponse);
+    await expect(client.tags.create(create)).resolves.toEqual(tagResponse);
+    await expect(client.tags.update(42, rename)).resolves.toEqual(renamed);
+    await expect(client.tags.update(42, clearColor)).resolves.toEqual(cleared);
+    await expect(client.tags.delete(42)).resolves.toEqual(deleted);
+
+    expect(fetch).toHaveBeenNthCalledWith(
+      1,
+      `${endpoint}?page%5Bpage%5D=0&page%5Blimit%5D=25`,
+      expect.objectContaining({ method: "GET" }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      2,
+      `${endpoint}/42`,
+      expect.objectContaining({ method: "GET" }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      3,
+      endpoint,
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify(create),
+      }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      4,
+      `${endpoint}/42`,
+      expect.objectContaining({
+        method: "PATCH",
+        body: JSON.stringify(rename),
+      }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      5,
+      `${endpoint}/42`,
+      expect.objectContaining({
+        method: "PATCH",
+        body: JSON.stringify(clearColor),
+      }),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      6,
+      `${endpoint}/42`,
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
+
+  it.each(["objectives", "metrics", "tactics"] satisfies TagResourceType[])(
+    "lists, attaches, and detaches tags on %s",
+    async (resource) => {
+      const endpoint = `https://api.goelate.com/api/v1/${resource}/123/tags`;
+      const detached = { entity: "tags", results: { id: 42 } };
+      const fetch = vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValueOnce(jsonResponse(tagCollection))
+        .mockResolvedValueOnce(jsonResponse(tagResponse, { status: 201 }))
+        .mockResolvedValueOnce(jsonResponse(tagResponse))
+        .mockResolvedValueOnce(jsonResponse(detached))
+        .mockResolvedValueOnce(new Response(null, { status: 404 }));
+      const client = new ElateClient({
+        baseUrl: "https://api.goelate.com",
+        apiKey: "test-key",
+        fetch,
+      });
+
+      await expect(
+        client.entityTags.list(resource, 123, { page: 0, limit: 25 }),
+      ).resolves.toEqual(tagCollection);
+      await expect(
+        client.entityTags.create(resource, 123, 42),
+      ).resolves.toEqual(tagResponse);
+      await expect(
+        client.entityTags.create(resource, 123, 42),
+      ).resolves.toEqual(tagResponse);
+      await expect(
+        client.entityTags.delete(resource, 123, 42),
+      ).resolves.toEqual(detached);
+      await expect(
+        client.entityTags.delete(resource, 123, 42),
+      ).rejects.toMatchObject({ status: 404 });
+
+      expect(fetch).toHaveBeenNthCalledWith(
+        1,
+        `${endpoint}?page%5Bpage%5D=0&page%5Blimit%5D=25`,
+        expect.objectContaining({ method: "GET" }),
+      );
+      expect(fetch).toHaveBeenNthCalledWith(
+        2,
+        endpoint,
+        expect.objectContaining({
+          method: "POST",
+          body: JSON.stringify({ tag: { tag_id: 42 } }),
+        }),
+      );
+      expect(fetch).toHaveBeenNthCalledWith(
+        4,
+        `${endpoint}/42`,
+        expect.objectContaining({
+          method: "DELETE",
+        }),
+      );
+    },
+  );
 
   it.each(["objectives", "metrics", "tactics"] as const)(
     "manages owners through the %s relationship endpoints",
