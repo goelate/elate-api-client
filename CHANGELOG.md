@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+- Add tag support to the Elate API client
+
 ## 1.3.0
 
 - Add objective metrics to the API client
