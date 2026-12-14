@@ -516,6 +516,104 @@ export interface paths {
     patch: operations["updateGroup"];
     trace?: never;
   };
+  "/api/v1/blockers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List blockers in the authenticated organization
+     * @description Includes completed blockers. Objective and tactic filters combine with AND.
+     */
+    get: operations["listBlockers"];
+    put?: never;
+    /** Create a blocker on an objective and optionally one of its tactics */
+    post: operations["createBlocker"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/blockers/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Blocker ID */
+        id: components["parameters"]["BlockerId"];
+      };
+      cookie?: never;
+    };
+    /** Get a blocker */
+    get: operations["getBlocker"];
+    put?: never;
+    post?: never;
+    /**
+     * Permanently delete a blocker
+     * @description The blocker is deleted by ID. Its objective and any linked tactic are preserved.
+     */
+    delete: operations["deleteBlocker"];
+    options?: never;
+    head?: never;
+    /**
+     * Update a blocker
+     * @description Omitted fields are unchanged. Set tactic_id to null to detach the tactic, owner_id to null to unassign the owner, or completed_at to null to mark the blocker incomplete. When changing objectives, include a tactic on the new objective or clear an incompatible tactic in the same request.
+     */
+    patch: operations["updateBlocker"];
+    trace?: never;
+  };
+  "/api/v1/steps": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List steps in the authenticated organization
+     * @description Includes completed steps. Objective and tactic filters combine with AND.
+     */
+    get: operations["listSteps"];
+    put?: never;
+    /** Create a step on an objective and optionally one of its tactics */
+    post: operations["createStep"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/steps/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Step ID */
+        id: components["parameters"]["StepId"];
+      };
+      cookie?: never;
+    };
+    /** Get a step */
+    get: operations["getStep"];
+    put?: never;
+    post?: never;
+    /**
+     * Permanently delete a step
+     * @description The step is deleted by ID. Its objective and any linked tactic are preserved.
+     */
+    delete: operations["deleteStep"];
+    options?: never;
+    head?: never;
+    /**
+     * Update a step
+     * @description Omitted fields are unchanged. Set tactic_id to null to detach the tactic, owner_id to null to unassign the owner, or completed_at to null to mark the step incomplete. When changing objectives, include a tactic on the new objective or clear an incompatible tactic in the same request.
+     */
+    patch: operations["updateStep"];
+    trace?: never;
+  };
   "/api/v1/tags": {
     parameters: {
       query?: never;
@@ -877,6 +975,72 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    Blocker: {
+      id: number;
+      name: string | null;
+      groupId: number;
+      objectiveId: number;
+      tacticId: number | null;
+      ownerId: number | null;
+      /** Format: date */
+      dueDate: string | null;
+      /** Format: date-time */
+      completedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    BlockerCreateRequest: {
+      blocker: components["schemas"]["BlockerCreateAttributes"];
+    };
+    BlockerUpdateRequest: {
+      blocker: components["schemas"]["BlockerUpdateAttributes"];
+    };
+    Step: {
+      id: number;
+      name: string | null;
+      groupId: number;
+      objectiveId: number;
+      tacticId: number | null;
+      ownerId: number | null;
+      /** Format: date */
+      dueDate: string | null;
+      /** Format: date-time */
+      completedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    StepCreateRequest: {
+      step: components["schemas"]["StepCreateAttributes"];
+    };
+    StepUpdateRequest: {
+      step: components["schemas"]["StepUpdateAttributes"];
+    };
+    BlockerResponse: {
+      /** @enum {string} */
+      entity: "blockers";
+      results: components["schemas"]["Blocker"];
+    };
+    StepResponse: {
+      /** @enum {string} */
+      entity: "steps";
+      results: components["schemas"]["Step"];
+    };
+    BlockerCollectionResponse: {
+      /** @enum {string} */
+      entity: "blockers";
+      results: components["schemas"]["Blocker"][];
+      metadata: components["schemas"]["PaginationMetadata"];
+    };
+    StepCollectionResponse: {
+      /** @enum {string} */
+      entity: "steps";
+      results: components["schemas"]["Step"][];
+      metadata: components["schemas"]["PaginationMetadata"];
+    };
     Tag: {
       id: number;
       name: string;
@@ -1635,6 +1799,56 @@ export interface components {
     TacticCreateAttributes: components["schemas"]["TacticAttributes"] & {
       name: string;
     };
+    BlockerCreateAttributes: {
+      name: string;
+      /** Format: date */
+      due_date: string;
+      group_id: number;
+      objective_id: number;
+      /** @description Optional tactic under the specified objective. Recommended for most items. */
+      tactic_id?: number | null;
+      owner_id?: number | null;
+    };
+    BlockerUpdateAttributes: {
+      name?: string;
+      /** Format: date */
+      due_date?: string;
+      group_id?: number;
+      objective_id?: number;
+      /** @description Set to null to detach the tactic. */
+      tactic_id?: number | null;
+      owner_id?: number | null;
+      /**
+       * Format: date-time
+       * @description Set to null to mark the blocker incomplete.
+       */
+      completed_at?: string | null;
+    };
+    StepCreateAttributes: {
+      name: string;
+      /** Format: date */
+      due_date: string;
+      group_id: number;
+      objective_id: number;
+      /** @description Optional tactic under the specified objective. Recommended for most steps. */
+      tactic_id?: number | null;
+      owner_id?: number | null;
+    };
+    StepUpdateAttributes: {
+      name?: string;
+      /** Format: date */
+      due_date?: string;
+      group_id?: number;
+      objective_id?: number;
+      /** @description Set to null to detach the tactic. */
+      tactic_id?: number | null;
+      owner_id?: number | null;
+      /**
+       * Format: date-time
+       * @description Set to null to mark the step incomplete.
+       */
+      completed_at?: string | null;
+    };
     TagNamedAttributes: {
       name: string;
       color?: string | null;
@@ -1658,6 +1872,80 @@ export interface components {
     };
   };
   responses: {
+    /** @description Blocker created */
+    BlockerCreated: {
+      headers: {
+        /** @description Canonical URL of the new blocker */
+        Location?: string;
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["BlockerResponse"];
+      };
+    };
+    /** @description Blocker details */
+    BlockerDetails: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["BlockerResponse"];
+      };
+    };
+    /** @description Step created */
+    StepCreated: {
+      headers: {
+        /** @description Canonical URL of the new step */
+        Location?: string;
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["StepResponse"];
+      };
+    };
+    /** @description Step details */
+    StepDetails: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["StepResponse"];
+      };
+    };
+    /** @description A required resource object is missing, or the resource payload or filter is not an object */
+    RequestObjectExpected: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ErrorMessage"];
+      };
+    };
+    /** @description An item, association, or referenced record is missing or inaccessible */
+    ScopedRecordNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content?: never;
+    };
+    /** @description The tactic link changed concurrently. Review the current record and retry the request. */
+    TacticLinkChanged: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ErrorMessage"];
+      };
+    };
+    /** @description Invalid attributes, pagination, or tactic association */
+    ResourceValidationError: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ValidationErrorEnvelope"];
+      };
+    };
     /** @description Active tags in ascending tag ID order */
     TagList: {
       headers: {
@@ -1845,6 +2133,14 @@ export interface components {
     };
   };
   parameters: {
+    /** @description Blocker ID */
+    BlockerId: number;
+    /** @description Step ID */
+    StepId: number;
+    /** @description Include items on the objective, with or without a tactic */
+    ObjectiveIdFilter: number;
+    /** @description Include only items linked to the tactic */
+    TacticIdFilter: number;
     TagId: number;
     /** @description ID of the objective, metric, or tactic. */
     TaggedRecordId: number;
@@ -3637,6 +3933,256 @@ export interface operations {
           "application/json": components["schemas"]["ValidationErrors"];
         };
       };
+    };
+  };
+  listBlockers: {
+    parameters: {
+      query: {
+        /** @description Zero-based page number. */
+        "page[page]": components["parameters"]["PagePageParam"];
+        /** @description Number of records per page. Maximum 500. */
+        "page[limit]": components["parameters"]["PageLimitParam"];
+        /** @description Include items on the objective, with or without a tactic */
+        "filter[objective_id]"?: components["parameters"]["ObjectiveIdFilter"];
+        /** @description Include only items linked to the tactic */
+        "filter[tactic_id]"?: components["parameters"]["TacticIdFilter"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Blockers in ascending ID order */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BlockerCollectionResponse"];
+        };
+      };
+      400: components["responses"]["RequestObjectExpected"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+      422: components["responses"]["ResourceValidationError"];
+    };
+  };
+  createBlocker: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BlockerCreateRequest"];
+      };
+    };
+    responses: {
+      201: components["responses"]["BlockerCreated"];
+      400: components["responses"]["RequestObjectExpected"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+      422: components["responses"]["ResourceValidationError"];
+    };
+  };
+  getBlocker: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Blocker ID */
+        id: components["parameters"]["BlockerId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["BlockerDetails"];
+      401: components["responses"]["UnauthorizedResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+    };
+  };
+  deleteBlocker: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Blocker ID */
+        id: components["parameters"]["BlockerId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Blocker deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntityDeleteResponse"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+      409: components["responses"]["TacticLinkChanged"];
+      422: components["responses"]["ResourceValidationError"];
+    };
+  };
+  updateBlocker: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Blocker ID */
+        id: components["parameters"]["BlockerId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BlockerUpdateRequest"];
+      };
+    };
+    responses: {
+      200: components["responses"]["BlockerDetails"];
+      400: components["responses"]["RequestObjectExpected"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+      409: components["responses"]["TacticLinkChanged"];
+      422: components["responses"]["ResourceValidationError"];
+    };
+  };
+  listSteps: {
+    parameters: {
+      query: {
+        /** @description Zero-based page number. */
+        "page[page]": components["parameters"]["PagePageParam"];
+        /** @description Number of records per page. Maximum 500. */
+        "page[limit]": components["parameters"]["PageLimitParam"];
+        /** @description Include items on the objective, with or without a tactic */
+        "filter[objective_id]"?: components["parameters"]["ObjectiveIdFilter"];
+        /** @description Include only items linked to the tactic */
+        "filter[tactic_id]"?: components["parameters"]["TacticIdFilter"];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Steps in ascending ID order */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StepCollectionResponse"];
+        };
+      };
+      400: components["responses"]["RequestObjectExpected"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+      422: components["responses"]["ResourceValidationError"];
+    };
+  };
+  createStep: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StepCreateRequest"];
+      };
+    };
+    responses: {
+      201: components["responses"]["StepCreated"];
+      400: components["responses"]["RequestObjectExpected"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+      422: components["responses"]["ResourceValidationError"];
+    };
+  };
+  getStep: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Step ID */
+        id: components["parameters"]["StepId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: components["responses"]["StepDetails"];
+      401: components["responses"]["UnauthorizedResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+    };
+  };
+  deleteStep: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Step ID */
+        id: components["parameters"]["StepId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Step deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntityDeleteResponse"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+      409: components["responses"]["TacticLinkChanged"];
+      422: components["responses"]["ResourceValidationError"];
+    };
+  };
+  updateStep: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Step ID */
+        id: components["parameters"]["StepId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StepUpdateRequest"];
+      };
+    };
+    responses: {
+      200: components["responses"]["StepDetails"];
+      400: components["responses"]["RequestObjectExpected"];
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ScopedRecordNotFound"];
+      409: components["responses"]["TacticLinkChanged"];
+      422: components["responses"]["ResourceValidationError"];
     };
   };
   listTags: {

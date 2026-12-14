@@ -122,6 +122,22 @@ export type TacticResponse = components["schemas"]["TacticResponse"];
 export type TacticCollectionResponse =
   components["schemas"]["TacticCollectionResponse"];
 
+export type Blocker = components["schemas"]["Blocker"];
+export type BlockerCreateRequest =
+  components["schemas"]["BlockerCreateRequest"];
+export type BlockerUpdateRequest =
+  components["schemas"]["BlockerUpdateRequest"];
+export type BlockerResponse = components["schemas"]["BlockerResponse"];
+export type BlockerCollectionResponse =
+  components["schemas"]["BlockerCollectionResponse"];
+
+export type Step = components["schemas"]["Step"];
+export type StepCreateRequest = components["schemas"]["StepCreateRequest"];
+export type StepUpdateRequest = components["schemas"]["StepUpdateRequest"];
+export type StepResponse = components["schemas"]["StepResponse"];
+export type StepCollectionResponse =
+  components["schemas"]["StepCollectionResponse"];
+
 export type Group = components["schemas"]["Group"];
 export type GroupCreateRequest = components["schemas"]["GroupCreateRequest"];
 export type GroupUpdateRequest = components["schemas"]["GroupUpdateRequest"];

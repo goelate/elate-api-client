@@ -92,6 +92,8 @@ The client exposes these resource groups:
 - `resolutions`
 - `themes`
 - `tactics`
+- `blockers`
+- `steps`
 - `owners`
 - `tags`
 - `entityTags`
@@ -103,6 +105,33 @@ The client exposes these resource groups:
 Most resources support `list`, `create`, `get`, `update`, and `delete` methods.
 Resolution listing requires exactly one of `objectiveId` or `tacticId`; its
 create and update methods use the public API's `resolution` request envelope.
+
+### Blockers and steps
+
+List blockers and steps with optional `objectiveId` and `tacticId` filters.
+An objective filter includes records linked to its tactics. When both filters
+are supplied, a record must match both.
+
+Create a blocker or step on an objective, with an optional tactic on that
+objective. Use `update` to change fields or attach, replace, or detach the
+tactic. Setting `tactic_id` to `null` detaches it without deleting the record.
+Use `delete` to permanently delete the record by ID.
+
+```ts
+await elate.blockers.list({ objectiveId: 22, page: 0, limit: 25 });
+
+const { results: step } = await elate.steps.create({
+  step: {
+    name: "Confirm delivery date",
+    due_date: "2027-01-15",
+    group_id: 7,
+    objective_id: 22,
+    tactic_id: 31,
+  },
+});
+
+await elate.steps.update(step.id, { step: { tactic_id: null } });
+```
 
 ## Error Handling
 
