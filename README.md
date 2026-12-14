@@ -92,6 +92,8 @@ The client exposes these resource groups:
 - `resolutions`
 - `themes`
 - `tactics`
+- `blockers`
+- `steps`
 - `owners`
 - `tags`
 - `entityTags`

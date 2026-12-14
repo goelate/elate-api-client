@@ -1,8 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Add blockers and steps to the API client
+
 ## 1.4.0
 
-- Add tag support to the Elate API client
+- Add tag support to the API client
 
 ## 1.3.0
 

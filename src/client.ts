@@ -1,3 +1,4 @@
+import { BlockersResource } from "./resources/blockers";
 import { CheckpointsResource } from "./resources/checkpoints";
 import { CommentsResource } from "./resources/comments";
 import { EntityTagsResource } from "./resources/entity-tags";
@@ -10,6 +11,7 @@ import { OwnersResource } from "./resources/owners";
 import { ReportsResource } from "./resources/reports";
 import { ResolutionsResource } from "./resources/resolutions";
 import { SavedViewsResource } from "./resources/saved-views";
+import { StepsResource } from "./resources/steps";
 import { TacticsResource } from "./resources/tactics";
 import { TagsResource } from "./resources/tags";
 import { ThemesResource } from "./resources/themes";
@@ -46,6 +48,10 @@ export class ElateClient {
   readonly themes: ThemesResource;
   /** Tactics API methods. */
   readonly tactics: TacticsResource;
+  /** Blockers API methods. */
+  readonly blockers: BlockersResource;
+  /** Steps API methods. */
+  readonly steps: StepsResource;
   /** Groups API methods. */
   readonly groups: GroupsResource;
   /** Saved views API methods. */
@@ -85,6 +91,8 @@ export class ElateClient {
     this.checkpoints = new CheckpointsResource(request);
     this.themes = new ThemesResource(request);
     this.tactics = new TacticsResource(request);
+    this.blockers = new BlockersResource(request);
+    this.steps = new StepsResource(request);
     this.groups = new GroupsResource(request);
     this.savedViews = new SavedViewsResource(request);
     this.users = new UsersResource(request);

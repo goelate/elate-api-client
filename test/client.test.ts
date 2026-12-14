@@ -2,6 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import packageJson from "../package.json" with { type: "json" };
 import { ElateClient, ElateApiError } from "../src";
 import type {
+  Blocker,
+  BlockerUpdateRequest,
+  Step,
+  StepUpdateRequest,
   Tag,
   TagCollectionResponse,
   TagResourceType,
@@ -49,10 +53,174 @@ const tagCollection = {
   metadata: { page: 0, limit: 25 },
 } satisfies TagCollectionResponse;
 
+const deliveryRecord = {
+  id: 42,
+  name: "Confirm delivery date",
+  groupId: 7,
+  objectiveId: 22,
+  tacticId: null,
+  ownerId: null,
+  dueDate: "2027-01-15",
+  completedAt: null,
+  createdAt: "2026-12-14T00:00:00Z",
+  updatedAt: "2026-12-14T00:00:00Z",
+} satisfies Blocker & Step;
+
 describe("ElateClient", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
+
+  it.each(["blockers", "steps"] as const)(
+    "lists %s with pagination and independent or combined parent filters",
+    async (resource) => {
+      const endpoint = `https://api.goelate.com/api/v1/${resource}`;
+      const collection = {
+        entity: resource,
+        results: [deliveryRecord],
+        metadata: { page: 0, limit: 25 },
+      };
+      const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+        jsonResponse(collection),
+      );
+      const client = new ElateClient({
+        baseUrl: "https://api.goelate.com",
+        apiKey: "test-key",
+        fetch,
+      });
+      const page = { page: 0, limit: 25 };
+
+      await expect(client[resource].list(page)).resolves.toEqual(collection);
+      await client[resource].list({ ...page, objectiveId: 22 });
+      await client[resource].list({ ...page, tacticId: 31 });
+      await client[resource].list({ ...page, objectiveId: 22, tacticId: 31 });
+
+      const paginated = `${endpoint}?page%5Bpage%5D=0&page%5Blimit%5D=25`;
+      const get = expect.objectContaining({ method: "GET" });
+      expect(fetch).toHaveBeenNthCalledWith(1, paginated, get);
+      expect(fetch).toHaveBeenNthCalledWith(
+        2,
+        `${paginated}&filter%5Bobjective_id%5D=22`,
+        get,
+      );
+      expect(fetch).toHaveBeenNthCalledWith(
+        3,
+        `${paginated}&filter%5Btactic_id%5D=31`,
+        get,
+      );
+      expect(fetch).toHaveBeenNthCalledWith(
+        4,
+        `${paginated}&filter%5Bobjective_id%5D=22&filter%5Btactic_id%5D=31`,
+        get,
+      );
+    },
+  );
+
+  it.each([
+    ["blockers", "blocker"],
+    ["steps", "step"],
+  ] as const)(
+    "creates, gets, updates tactic links, and deletes %s",
+    async (resource, key) => {
+      const endpoint = `https://api.goelate.com/api/v1/${resource}`;
+      const member = `${endpoint}/42`;
+      const item = { entity: resource, results: deliveryRecord };
+      const moved = {
+        entity: resource,
+        results: { ...deliveryRecord, objectiveId: 25, tacticId: 32 },
+      };
+      const detached = {
+        entity: resource,
+        results: { ...moved.results, tacticId: null },
+      };
+      const deleted = { entity: resource, results: { id: 42 } };
+      const conflict = {
+        message: "The tactic link changed. Retry the request.",
+      };
+      const fetch = vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValueOnce(jsonResponse(item, { status: 201 }))
+        .mockResolvedValueOnce(jsonResponse(item))
+        .mockResolvedValueOnce(jsonResponse(moved))
+        .mockResolvedValueOnce(jsonResponse(detached))
+        .mockResolvedValueOnce(jsonResponse(conflict, { status: 409 }))
+        .mockResolvedValueOnce(jsonResponse(deleted))
+        .mockResolvedValueOnce(new Response(null, { status: 404 }));
+      const client = new ElateClient({
+        baseUrl: "https://api.goelate.com",
+        apiKey: "test-key",
+        fetch,
+      });
+      const create = {
+        name: deliveryRecord.name,
+        due_date: deliveryRecord.dueDate,
+        group_id: 7,
+        objective_id: 22,
+      };
+      const move = { objective_id: 25, tactic_id: 32 };
+      const detach = { tactic_id: null };
+      const update = (
+        fields: BlockerUpdateRequest["blocker"] & StepUpdateRequest["step"],
+      ) =>
+        key === "blocker"
+          ? client.blockers.update(42, { blocker: fields })
+          : client.steps.update(42, { step: fields });
+
+      await expect(
+        key === "blocker"
+          ? client.blockers.create({ blocker: create })
+          : client.steps.create({ step: create }),
+      ).resolves.toEqual(item);
+      await expect(client[resource].get(42)).resolves.toEqual(item);
+      await expect(update(move)).resolves.toEqual(moved);
+      await expect(update(detach)).resolves.toEqual(detached);
+      await expect(update(move)).rejects.toMatchObject({
+        name: "ElateApiError",
+        status: 409,
+        body: conflict,
+      });
+      await expect(client[resource].delete(42)).resolves.toEqual(deleted);
+      await expect(client[resource].get(42)).rejects.toMatchObject({
+        name: "ElateApiError",
+        status: 404,
+      });
+
+      expect(fetch).toHaveBeenNthCalledWith(
+        1,
+        endpoint,
+        expect.objectContaining({
+          method: "POST",
+          body: JSON.stringify({ [key]: create }),
+        }),
+      );
+      expect(fetch).toHaveBeenNthCalledWith(
+        2,
+        member,
+        expect.objectContaining({ method: "GET" }),
+      );
+      expect(fetch).toHaveBeenNthCalledWith(
+        3,
+        member,
+        expect.objectContaining({
+          method: "PATCH",
+          body: JSON.stringify({ [key]: move }),
+        }),
+      );
+      expect(fetch).toHaveBeenNthCalledWith(
+        4,
+        member,
+        expect.objectContaining({
+          method: "PATCH",
+          body: JSON.stringify({ [key]: detach }),
+        }),
+      );
+      expect(fetch).toHaveBeenNthCalledWith(
+        6,
+        member,
+        expect.objectContaining({ method: "DELETE" }),
+      );
+    },
+  );
 
   it("lists, gets, creates, partially updates, and deletes organization tags", async () => {
     const endpoint = "https://api.goelate.com/api/v1/tags";
