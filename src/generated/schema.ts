@@ -11,7 +11,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List objectives */
+    /**
+     * List objectives
+     * @description Draft objectives are included by default if they match the other list criteria and are readable by the caller. The required start and end dates select objectives whose date and endDate overlap that window. By default, only objectives with a `groupId` are included. Use `filter[has_group][0]=false` to return only objectives without a group. For indexed filters, use `[0]` for the first value and `[1]`, `[2]`, and so on for more values. Values for the same field match any of the selections unless noted otherwise; different fields must all match.
+     */
     get: operations["listObjectives"];
     put?: never;
     /** Create objective */
@@ -134,7 +137,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List metrics */
+    /**
+     * List metrics
+     * @description The start and end dates provide context for related objectives; they do not select metrics by their creation date. By default, only metrics with a `groupId` are included. Use `filter[has_group]=false` to also include eligible metrics without a group. For indexed filters, use `[0]` for the first value and `[1]`, `[2]`, and so on for more values. Values within each of those fields match any selection. Different filters must all match.
+     */
     get: operations["listMetrics"];
     put?: never;
     /** Create metric */
@@ -173,7 +179,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List goals */
+    /**
+     * List goals
+     * @description Includes goals whose `endTime` is within the requested start and end dates, or whose `startTime` and `endTime` span the entire window. By default, only goals on grouped metrics are included. Use `filter[has_group]=false` to also include eligible goals on ungrouped metrics.
+     */
     get: operations["listGoals"];
     put?: never;
     /** Create goal */
@@ -212,7 +221,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List comments */
+    /**
+     * List comments
+     * @description Supply a commentable type and ID together. The ID is returned on each comment in the field for that type: `objectiveId`, `metricId`, `planId`, `tacticId`, or `insightRuleId`.
+     */
     get: operations["listComments"];
     put?: never;
     /** Create comment */
@@ -251,7 +263,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List checkpoints */
+    /**
+     * List checkpoints
+     * @description Lists checkpoints whose `date` falls in the inclusive range and whose `objectiveId` or `tacticId` matches the supplied parent.
+     */
     get: operations["listCheckpoints"];
     put?: never;
     /** Create checkpoint */
@@ -332,7 +347,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List themes */
+    /**
+     * List themes
+     * @description Use `[0]` for the first value and `[1]`, `[2]`, and so on for more values. Values within one field match any selection; different fields must all match.
+     */
     get: operations["listThemes"];
     put?: never;
     /** Create theme */
@@ -371,7 +389,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List tactics */
+    /**
+     * List tactics
+     * @description The required start and end dates select tactics whose date and endDate overlap that window. By default, only tactics with a `groupId` are included. Use `filter[has_group]=false` to also include eligible tactics without a group. For indexed filters, use `[0]` for the first value and `[1]`, `[2]`, and so on for more values. Values within one field match any selection; different fields must all match.
+     */
     get: operations["listTactics"];
     put?: never;
     /** Create tactic */
@@ -834,7 +855,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List users */
+    /**
+     * List users
+     * @description Different filters must all match. For indexed flags, use `[0]` for the first value and `[1]` for a second value.
+     */
     get: operations["listUsers"];
     put?: never;
     /** Create user */
@@ -975,6 +999,70 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    IndexedFilterStrings: {
+      [key: string]: string;
+    };
+    IndexedFilterUserRoles: {
+      [key: string]: components["schemas"]["UserRole"];
+    };
+    IndexedObjectiveLifecycleStageFilter: {
+      [key: string]: components["schemas"]["ObjectiveLifecycleStage"];
+    };
+    IndexedTacticLifecycleStageFilter: {
+      [key: string]: components["schemas"]["TacticLifecycleStage"];
+    };
+    /**
+     * @example {
+     *       "0": 123,
+     *       "1": 456
+     *     }
+     */
+    IndexedFilterIds: {
+      [key: string]: number;
+    };
+    /**
+     * @example {
+     *       "0": 1,
+     *       "1": 2
+     *     }
+     */
+    IndexedFilterIntegers: {
+      [key: string]: number;
+    };
+    /**
+     * @example {
+     *       "0": true
+     *     }
+     */
+    IndexedFilterFlags: {
+      [key: string]: boolean;
+    };
+    /**
+     * @example {
+     *       "0": "2026-04-01T12:00:00.123456Z"
+     *     }
+     */
+    IndexedFilterTimestamps: {
+      [key: string]: string;
+    };
+    /**
+     * @example {
+     *       "0": "2026-04-01",
+     *       "1": "2026-04-02"
+     *     }
+     */
+    TimestampRangeBounds: {
+      /**
+       * Format: date
+       * @description Start date
+       */
+      0: string;
+      /**
+       * Format: date
+       * @description End date
+       */
+      1: string;
+    };
     Blocker: {
       id: number;
       name: string | null;
@@ -1098,14 +1186,27 @@ export interface components {
       date?: string | null;
       /** Format: date */
       endDate?: string | null;
-      stage?: number | null;
+      stage?: components["schemas"]["NullableObjectiveStage"];
+      /** @description Closed for a resolved objective. For an unresolved objective, Draft corresponds to proposed or inReview, Active to finalized, and null to an unset stage. */
+      readonly lifecycleStage: components["schemas"]["NullableObjectiveLifecycleStage"];
       organizationId: number;
       groupId?: number | null;
       themeId?: number | null;
       planId?: number | null;
+      /** Format: uuid */
+      planImportId?: string | null;
+      planImportStage?: components["schemas"]["NullablePlanImportStage"];
       parentId?: number | null;
-      currentStatus?: string | null;
-      currentTrend?: string | null;
+      isKey?: boolean;
+      isChecked?: boolean | null;
+      /** @description Whether the objective has an incomplete blocker. */
+      hasBlockers?: boolean;
+      priorityX?: number | null;
+      priorityY?: number | null;
+      currentStatus?: components["schemas"]["NullableCurrentStatus"];
+      currentTrend?: components["schemas"]["NullableCurrentTrend"];
+      /** Format: date-time */
+      lastUpdateProvidedAt?: string | null;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -1125,9 +1226,24 @@ export interface components {
       displayName: string;
       description?: string | null;
       cadence?: string | null;
-      goalDirection?: number | null;
+      goalDirection?: components["schemas"]["NullableMetricGoalDirection"];
+      numberFormat?: components["schemas"]["NullableMetricNumberFormat"];
       organizationId: number;
       groupId?: number | null;
+      /** Format: uuid */
+      planImportId?: string | null;
+      planImportStage?: components["schemas"]["NullablePlanImportStage"];
+      isOperatingOutcome?: boolean | null;
+      /** @description True for ungrouped metrics; otherwise the owning group's visibility. */
+      isPublic?: boolean | null;
+      /** @description Selected data source when available from the index query. */
+      dataSource?: string | null;
+      /** @description Pacing of the next goal by end time when available from the index query. */
+      goalPacing?: string | null;
+      /** @description Whether the metric is linked to a dashboard section. */
+      hasDashboardSectionMetrics?: boolean;
+      /** @description Whether the metric qualifies as actively connected for the request. */
+      isActivelyConnected?: boolean;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -1143,6 +1259,8 @@ export interface components {
     Goal: {
       id: number;
       metricId: number;
+      /** @description The metric's group ID, or null if the metric is ungrouped. */
+      groupId?: number | null;
       currentValue?: number | null;
       targetValue?: number | null;
       groupedValues?: Record<string, never> | null;
@@ -1210,6 +1328,13 @@ export interface components {
       organizationId: number;
       groupId?: number | null;
       objectiveId?: number | null;
+      /** @description Workflow stage of the parent objective. */
+      tacticParentStage?: components["schemas"]["NullableObjectiveStage"];
+      /** @description Group of the parent objective when it differs from the tactic's group; null otherwise. */
+      reliedUponByGroup?: number | null;
+      /** Format: uuid */
+      planImportId?: string | null;
+      planImportStage?: components["schemas"]["NullablePlanImportStage"];
       createdById?: number | null;
       name: string;
       description?: string | null;
@@ -1218,6 +1343,14 @@ export interface components {
       date?: string | null;
       /** Format: date */
       endDate?: string | null;
+      lifecycleStage?: components["schemas"]["TacticLifecycleStage"];
+      isChecked?: boolean | null;
+      /** @description Whether the tactic has an incomplete blocker. */
+      hasBlockers?: boolean;
+      currentStatus?: components["schemas"]["NullableCurrentStatus"];
+      currentTrend?: components["schemas"]["NullableCurrentTrend"];
+      /** Format: date-time */
+      lastUpdateProvidedAt?: string | null;
       currentValue?: number | null;
       targetValue?: number | null;
       resource?: string | null;
@@ -1377,8 +1510,7 @@ export interface components {
       organizationId: number;
       userId?: number | null;
       sortField?: string | null;
-      /** @enum {string|null} */
-      sortDirection?: "asc" | "desc" | null;
+      sortDirection?: components["schemas"]["NullableSortDirection"];
       isPublic: boolean;
       isTemplated: boolean;
       /** @description Present only when include=resource is requested on show. */
@@ -1398,8 +1530,7 @@ export interface components {
         };
         columns?: string[];
         sort_field?: string | null;
-        /** @enum {string|null} */
-        sort_direction?: "asc" | "desc" | null;
+        sort_direction?: components["schemas"]["NullableSortDirection"];
         is_public?: boolean;
       };
     };
@@ -1411,8 +1542,7 @@ export interface components {
         };
         columns?: string[];
         sort_field?: string | null;
-        /** @enum {string|null} */
-        sort_direction?: "asc" | "desc" | null;
+        sort_direction?: components["schemas"]["NullableSortDirection"];
         is_public?: boolean;
       };
     };
@@ -1424,6 +1554,12 @@ export interface components {
       lastName: string;
       title?: string | null;
       apiOnly: boolean;
+      source?: string | null;
+      /** @description ID of the user who created this user, when set. */
+      createdBy?: number | null;
+      /** @description The user's role in the API token organization. */
+      role?: components["schemas"]["NullableUserRole"];
+      microsoftConnectionId?: number | null;
       activeOrganizationId: number;
       /** Format: date */
       lastLogin?: string | null;
@@ -1435,8 +1571,7 @@ export interface components {
       createdAt: string;
       /** Format: date-time */
       updatedAt: string;
-      /** @enum {string} */
-      preferredDateRange: "quarter" | "half" | "year" | "month" | "custom";
+      preferredDateRange: components["schemas"]["UserPreferredDateRange"];
       /** Format: date */
       customDateRangeStart?: string | null;
       /** Format: date */
@@ -1678,6 +1813,26 @@ export interface components {
       /** @example Unauthorized */
       message: string;
     };
+    /** @enum {string} */
+    ObjectiveLifecycleStage: "Draft" | "Active" | "Closed";
+    /** @enum {string} */
+    PlanImportStage: "generated" | "finalized";
+    /** @enum {string} */
+    CurrentStatusFilter: "bad" | "neutral" | "good" | "null";
+    /** @enum {string} */
+    CurrentTrendFilter: "up" | "down" | "same" | "null";
+    /** @enum {string} */
+    ObjectiveStage: "proposed" | "inReview" | "finalized";
+    /** @enum {string|null} */
+    NullableObjectiveStage: "proposed" | "inReview" | "finalized" | null;
+    /** @enum {string|null} */
+    NullableObjectiveLifecycleStage: "Draft" | "Active" | "Closed" | null;
+    /** @enum {string|null} */
+    NullablePlanImportStage: "generated" | "finalized" | null;
+    /** @enum {string|null} */
+    NullableCurrentStatus: "bad" | "neutral" | "good" | null;
+    /** @enum {string|null} */
+    NullableCurrentTrend: "up" | "down" | "same" | null;
     ObjectiveAttributes: {
       name?: string;
       description?: string;
@@ -1685,6 +1840,9 @@ export interface components {
       date?: string;
       /** Format: date */
       end_date?: string;
+      /** @description Accepts the case-sensitive stage name or its integer code: 0 = `proposed`, 1 = `inReview`, 2 = `finalized`. Use null to clear the stage. Empty and whitespace-only strings also clear it for compatibility. The response returns the stage name or null. */
+      stage?:
+        components["schemas"]["NullableObjectiveStage"] | (0 | 1 | 2) | string;
       group_id?: number;
       theme_id?: number;
       plan_id?: number;
@@ -1693,13 +1851,23 @@ export interface components {
     ObjectiveCreateAttributes: components["schemas"]["ObjectiveAttributes"] & {
       name: string;
     };
+    /** @enum {string|null} */
+    NullableMetricGoalDirection: "positive" | "negative" | null;
+    /** @enum {string|null} */
+    NullableMetricNumberFormat: "number" | "percentage" | "currency" | null;
     MetricAttributes: {
       display_name?: string;
       description?: string;
       cadence?: string;
-      goal_direction?: number | null;
+      /** @description Accepts the case-sensitive direction name or its integer code: 0 = `positive`, 1 = `negative`. Use null to clear the direction. Empty and whitespace-only strings also clear it for compatibility. The response returns the direction name or null. */
+      goal_direction?:
+        components["schemas"]["NullableMetricGoalDirection"] | (0 | 1) | string;
       group_id?: number;
-      number_format?: string;
+      /** @description Accepts the case-sensitive format name or its integer code: 0 = `number`, 1 = `percentage`, 2 = `currency`. Use null to clear the format. Empty and whitespace-only strings also clear it for compatibility. The response returns the format name or null. */
+      number_format?:
+        | components["schemas"]["NullableMetricNumberFormat"]
+        | (0 | 1 | 2)
+        | string;
     };
     MetricCreateAttributes: components["schemas"]["MetricAttributes"] & {
       display_name: string;
@@ -1720,6 +1888,8 @@ export interface components {
       metric_id: components["schemas"]["metric_id"];
       end_time: components["schemas"]["end_time"];
     };
+    /** @enum {string} */
+    SortDirection: "asc" | "desc";
     /** @description Create a checkpoint for either an objective or a tactic. Provide exactly one of objective_id or tactic_id. Public API checkpoint comments accept only content and json_content; generated_text_id is not supported. */
     CheckpointCreateAttributes: {
       /** Format: date */
@@ -1777,6 +1947,11 @@ export interface components {
         [key: string]: unknown;
       } | null;
     };
+    /**
+     * @description Active when unresolved, or Closed when the tactic has a resolution.
+     * @enum {string}
+     */
+    TacticLifecycleStage: "Active" | "Closed";
     TacticAttributes: {
       current_cell_reference?: string;
       current_value?: number;
@@ -1857,14 +2032,21 @@ export interface components {
       name?: string;
       color?: string | null;
     };
+    /** @enum {string|null} */
+    NullableSortDirection: "asc" | "desc" | null;
+    /** @enum {string} */
+    UserRole: "read" | "member" | "owner";
+    /** @enum {string|null} */
+    NullableUserRole: "read" | "member" | "owner" | null;
+    /** @enum {string} */
+    UserPreferredDateRange: "quarter" | "half" | "year" | "month" | "custom";
     UserAttributes: {
       /** Format: email */
       email?: string;
       first_name?: string;
       last_name?: string;
       title?: string;
-      /** @enum {string} */
-      preferred_date_range?: "quarter" | "half" | "year" | "month" | "custom";
+      preferred_date_range?: components["schemas"]["UserPreferredDateRange"];
       /** Format: date */
       custom_date_range_start?: string | null;
       /** Format: date */
@@ -1918,6 +2100,20 @@ export interface components {
         [name: string]: unknown;
       };
       content: {
+        "application/json": components["schemas"]["ErrorMessage"];
+      };
+    };
+    /** @description The filter query parameter must be an object. */
+    InvalidFilterObject: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        /**
+         * @example {
+         *       "message": "filter must be an object"
+         *     }
+         */
         "application/json": components["schemas"]["ErrorMessage"];
       };
     };
@@ -2133,13 +2329,117 @@ export interface components {
     };
   };
   parameters: {
+    /** @description Match `hasBlockers`, indicating at least one incomplete blocker. */
+    IndexedHasBlockersFilter: components["schemas"]["IndexedFilterFlags"];
+    /** @description Match an owner user ID. */
+    IndexedOwnerFilter: components["schemas"]["IndexedFilterIds"];
+    /** @description Match an attached tag ID. */
+    IndexedTagFilter: components["schemas"]["IndexedFilterIds"];
+    /** @description Omit records with any of these `id` values. Use numeric keys starting at `0`. */
+    IndexedExcludeFilter: components["schemas"]["IndexedFilterIds"];
+    /** @description Match one or more `planImportId` values. */
+    IndexedPlanImportIdFilter: {
+      [key: string]: string;
+    };
+    /** @description Match the `planImportStage` name. */
+    IndexedPlanImportStageFilter: {
+      [key: string]: components["schemas"]["PlanImportStage"];
+    };
+    /** @description Index results always exclude discarded records. A single `false` value yields an empty list; supplying `true` keeps the default scope. */
+    IndexedKeptFilter: components["schemas"]["IndexedFilterFlags"];
+    /** @description Match a record `id`. */
+    IndexedIdFilter: components["schemas"]["IndexedFilterIds"];
+    /** @description Match one or more specific `groupId` values. This filter does not change the default exclusion of records without a group. */
+    IndexedGroupIdFilter: components["schemas"]["IndexedFilterIds"];
+    /** @description Match the `isChecked` flag. */
+    IndexedCheckedFilter: components["schemas"]["IndexedFilterFlags"];
+    /**
+     * @description Match the exact `endDate` of the record.
+     * @example {
+     *       "0": "2026-12-31",
+     *       "1": "2027-03-31"
+     *     }
+     */
+    IndexedEndDateFilter: {
+      [key: string]: string;
+    };
+    /**
+     * @description Match `currentStatus`. The string `null` matches records with no current status.
+     * @example {
+     *       "0": "bad",
+     *       "1": "neutral"
+     *     }
+     */
+    IndexedCurrentStatusFilter: {
+      [key: string]: components["schemas"]["CurrentStatusFilter"];
+    };
+    /**
+     * @description Match `currentTrend`. The string `null` matches records with no current trend.
+     * @example {
+     *       "0": "up",
+     *       "1": "same"
+     *     }
+     */
+    IndexedCurrentTrendFilter: {
+      [key: string]: components["schemas"]["CurrentTrendFilter"];
+    };
+    /**
+     * @description Match the resolution rating returned as `resolution.scale`.
+     * @example {
+     *       "0": 4,
+     *       "1": 5
+     *     }
+     */
+    IndexedPerformanceFilter: {
+      [key: string]: number;
+    };
+    /** @description Match `resolution.wasSuccess`. */
+    IndexedWasSuccessFilter: components["schemas"]["IndexedFilterFlags"];
+    /**
+     * @description Match an exact stored `createdAt` timestamp. Stored timestamps may
+     *     have more precision than the response. To select by date instead,
+     *     send this range form in place of the exact timestamp:
+     *
+     *     `filter[created_at][0][operator]=range&filter[created_at][0][format]=%25Y-%25m-%25d&filter[created_at][0][value][0]=2026-04-01&filter[created_at][0][value][1]=2026-04-02`
+     *
+     *     The bounds are inclusive and represent midnight UTC at the start
+     *     of each date. Use the next date for the upper bound to cover the
+     *     full preceding day.
+     */
+    IndexedCreatedAtFilter: components["schemas"]["IndexedFilterTimestamps"];
+    /**
+     * @description Match an exact stored `lastUpdateProvidedAt` timestamp. Stored timestamps
+     *     may have more precision than the response. Use the same date range
+     *     syntax as `filter[created_at]`, replacing `created_at` with
+     *     `last_update_provided_at`, to select by date.
+     */
+    IndexedLastUpdateFilter: components["schemas"]["IndexedFilterTimestamps"];
+    /** @description Set to `range` when filtering `createdAt` by date bounds. */
+    CreatedAtRangeOperator: "range";
+    /** @description Set to `%Y-%m-%d` when filtering `createdAt` by date bounds. */
+    CreatedAtRangeFormat: "%Y-%m-%d";
+    /** @description Inclusive midnight UTC bounds for `createdAt`. Supply the range options as well. */
+    CreatedAtRangeBounds: components["schemas"]["TimestampRangeBounds"];
+    /** @description Set to `range` when filtering `lastUpdateProvidedAt` by date bounds. */
+    LastUpdateRangeOperator: "range";
+    /** @description Set to `%Y-%m-%d` when filtering `lastUpdateProvidedAt` by date bounds. */
+    LastUpdateRangeFormat: "%Y-%m-%d";
+    /** @description Inclusive midnight UTC bounds for `lastUpdateProvidedAt`. Supply the range options as well. */
+    LastUpdateRangeBounds: components["schemas"]["TimestampRangeBounds"];
+    /**
+     * @description Allow records with a null `groupId` alongside grouped records. Either `true` or `false` removes the default group restriction. Other filters and permissions still apply. Omit this parameter to keep the grouped-only default.
+     * @example false
+     */
+    IncludeUngroupedFilter: boolean;
+    /** @description Match a case-insensitive literal substring of `name`. */
+    NameContainsFilter: string;
     /** @description Blocker ID */
     BlockerId: number;
     /** @description Step ID */
     StepId: number;
-    /** @description Include items on the objective, with or without a tactic */
+    /** @description Match `objectiveId` on items with or without a tactic. */
     ObjectiveIdFilter: number;
-    /** @description Include only items linked to the tactic */
+    /** @description Match `tacticId` on items linked to the tactic. */
     TacticIdFilter: number;
     TagId: number;
     /** @description ID of the objective, metric, or tactic. */
@@ -2164,7 +2464,7 @@ export interface components {
     /** @description Field name to sort comments by. */
     SortFieldParam: string;
     /** @description Sort direction. */
-    SortDirectionParam: "asc" | "desc";
+    SortDirectionParam: components["schemas"]["SortDirection"];
   };
   requestBodies: {
     AttachTag: {
@@ -2192,6 +2492,157 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
+        /**
+         * @description Match any number of objective lifecycle stages. Use numeric keys starting at `0`; for example, `0: Draft` and `1: Active`.
+         * @example {
+         *       "0": "Draft",
+         *       "1": "Active",
+         *       "2": "Closed",
+         *       "3": "Draft"
+         *     }
+         */
+        "filter[lifecycle_stage]"?: components["schemas"]["IndexedObjectiveLifecycleStageFilter"];
+        /** @description Match a record `id`. */
+        "filter[id]"?: components["parameters"]["IndexedIdFilter"];
+        /** @description Omit records with any of these `id` values. Use numeric keys starting at `0`. */
+        "filter[exclude]"?: components["parameters"]["IndexedExcludeFilter"];
+        /** @description Match one or more `planImportId` values. */
+        "filter[plan_import_id]"?: components["parameters"]["IndexedPlanImportIdFilter"];
+        /** @description Match the `planImportStage` name. */
+        "filter[plan_import_stage]"?: components["parameters"]["IndexedPlanImportStageFilter"];
+        /** @description Match `hasBlockers`, indicating at least one incomplete blocker. */
+        "filter[has_blockers]"?: components["parameters"]["IndexedHasBlockersFilter"];
+        /** @description Match an owner user ID. */
+        "filter[owners]"?: components["parameters"]["IndexedOwnerFilter"];
+        /** @description Match an attached tag ID. */
+        "filter[tags]"?: components["parameters"]["IndexedTagFilter"];
+        /** @description Match an attached metric ID. */
+        "filter[metrics]"?: components["schemas"]["IndexedFilterIds"];
+        /** @description Match a group on the objective itself, a child objective, or a tactic on the objective. */
+        "filter[supporting_groups]"?: components["schemas"]["IndexedFilterIds"];
+        /**
+         * @description Match objectives missing all listed relationships. To match `group`, also send `filter[has_group][0]=false` to let ungrouped objectives through the default scope.
+         * @example {
+         *       "0": "theme"
+         *     }
+         */
+        "filter[missing]"?: {
+          [key: string]:
+            | "child_objectives"
+            | "group"
+            | "objective_metrics"
+            | "objective_owners"
+            | "objective_tags"
+            | "parent_objective"
+            | "related_objectives"
+            | "tactics"
+            | "theme";
+        };
+        /**
+         * @description Select objectives matching an insight rule type configured for the organization. An unknown type is ignored.
+         * @example ThemelessObjectives
+         */
+        "filter[insight_rule][0]"?: string;
+        /** @description Match one or more specific `groupId` values. This filter does not change the default exclusion of records without a group. */
+        "filter[group_id]"?: components["parameters"]["IndexedGroupIdFilter"];
+        /** @description Match the `isChecked` flag. */
+        "filter[is_checked]"?: components["parameters"]["IndexedCheckedFilter"];
+        /**
+         * @description Match the exact `endDate` of the record.
+         * @example {
+         *       "0": "2026-12-31",
+         *       "1": "2027-03-31"
+         *     }
+         */
+        "filter[end_date]"?: components["parameters"]["IndexedEndDateFilter"];
+        /**
+         * @description Match `currentStatus`. The string `null` matches records with no current status.
+         * @example {
+         *       "0": "bad",
+         *       "1": "neutral"
+         *     }
+         */
+        "filter[current_status]"?: components["parameters"]["IndexedCurrentStatusFilter"];
+        /**
+         * @description Match `currentTrend`. The string `null` matches records with no current trend.
+         * @example {
+         *       "0": "up",
+         *       "1": "same"
+         *     }
+         */
+        "filter[current_trend]"?: components["parameters"]["IndexedCurrentTrendFilter"];
+        /**
+         * @description Match the resolution rating returned as `resolution.scale`.
+         * @example {
+         *       "0": 4,
+         *       "1": 5
+         *     }
+         */
+        "filter[performance]"?: components["parameters"]["IndexedPerformanceFilter"];
+        /** @description Match `resolution.wasSuccess`. */
+        "filter[was_success]"?: components["parameters"]["IndexedWasSuccessFilter"];
+        /**
+         * @description Match an exact stored `createdAt` timestamp. Stored timestamps may
+         *     have more precision than the response. To select by date instead,
+         *     send this range form in place of the exact timestamp:
+         *
+         *     `filter[created_at][0][operator]=range&filter[created_at][0][format]=%25Y-%25m-%25d&filter[created_at][0][value][0]=2026-04-01&filter[created_at][0][value][1]=2026-04-02`
+         *
+         *     The bounds are inclusive and represent midnight UTC at the start
+         *     of each date. Use the next date for the upper bound to cover the
+         *     full preceding day.
+         */
+        "filter[created_at]"?: components["parameters"]["IndexedCreatedAtFilter"];
+        /** @description Set to `range` when filtering `createdAt` by date bounds. */
+        "filter[created_at][0][operator]"?: components["parameters"]["CreatedAtRangeOperator"];
+        /** @description Set to `%Y-%m-%d` when filtering `createdAt` by date bounds. */
+        "filter[created_at][0][format]"?: components["parameters"]["CreatedAtRangeFormat"];
+        /** @description Inclusive midnight UTC bounds for `createdAt`. Supply the range options as well. */
+        "filter[created_at][0][value]"?: components["parameters"]["CreatedAtRangeBounds"];
+        /**
+         * @description Match an exact stored `lastUpdateProvidedAt` timestamp. Stored timestamps
+         *     may have more precision than the response. Use the same date range
+         *     syntax as `filter[created_at]`, replacing `created_at` with
+         *     `last_update_provided_at`, to select by date.
+         */
+        "filter[last_update_provided_at]"?: components["parameters"]["IndexedLastUpdateFilter"];
+        /** @description Set to `range` when filtering `lastUpdateProvidedAt` by date bounds. */
+        "filter[last_update_provided_at][0][operator]"?: components["parameters"]["LastUpdateRangeOperator"];
+        /** @description Set to `%Y-%m-%d` when filtering `lastUpdateProvidedAt` by date bounds. */
+        "filter[last_update_provided_at][0][format]"?: components["parameters"]["LastUpdateRangeFormat"];
+        /** @description Inclusive midnight UTC bounds for `lastUpdateProvidedAt`. Supply the range options as well. */
+        "filter[last_update_provided_at][0][value]"?: components["parameters"]["LastUpdateRangeBounds"];
+        /** @description Match a case-insensitive substring of `name`. `%` and `_` act as pattern wildcards. */
+        "filter[search_text]"?: string;
+        /** @description Match a parent objective ID, returned as `parentId`. */
+        "filter[parent_id]"?: components["schemas"]["IndexedFilterIds"];
+        /** @description Match a theme ID, returned as `themeId`. */
+        "filter[themes]"?: components["schemas"]["IndexedFilterIds"];
+        /**
+         * @description Match the workflow `stage` returned on the objective.
+         * @example {
+         *       "0": "proposed",
+         *       "1": "inReview"
+         *     }
+         */
+        "filter[stage]"?: {
+          [key: string]: components["schemas"]["ObjectiveStage"];
+        };
+        /**
+         * @description Match grouped (`true`) or ungrouped (`false`) objectives. Supply both values at separate indexes to include both. Ungrouped objectives have a null `groupId`.
+         * @example {
+         *       "0": false
+         *     }
+         */
+        "filter[has_group]"?: components["schemas"]["IndexedFilterFlags"];
+        /** @description Match the `isKey` flag. */
+        "filter[is_key]"?: components["schemas"]["IndexedFilterFlags"];
+        /** @description Match whether `endDate` is before today. An objective that ends today has not ended for this filter. */
+        "filter[has_ended]"?: components["schemas"]["IndexedFilterFlags"];
+        /** @description Match the `priorityX` value. */
+        "filter[priority_x]"?: components["schemas"]["IndexedFilterIntegers"];
+        /** @description Match the `priorityY` value. */
+        "filter[priority_y]"?: components["schemas"]["IndexedFilterIntegers"];
       };
       header?: never;
       path?: never;
@@ -2208,6 +2659,7 @@ export interface operations {
           "application/json": components["schemas"]["ObjectiveCollectionResponse"];
         };
       };
+      400: components["responses"]["InvalidFilterObject"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       /** @description Invalid request */
@@ -2524,6 +2976,59 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
+        /** @description Match one or more specific `groupId` values. This filter does not change the default exclusion of records without a group. */
+        "filter[group_id]"?: components["parameters"]["IndexedGroupIdFilter"];
+        /** @description Omit records with any of these `id` values. Use numeric keys starting at `0`. */
+        "filter[exclude]"?: components["parameters"]["IndexedExcludeFilter"];
+        /** @description Match one or more `planImportId` values. */
+        "filter[plan_import_id]"?: components["parameters"]["IndexedPlanImportIdFilter"];
+        /** @description Match the `planImportStage` name. */
+        "filter[plan_import_stage]"?: components["parameters"]["IndexedPlanImportStageFilter"];
+        /** @description Index results always exclude discarded records. A single `false` value yields an empty list; supplying `true` keeps the default scope. */
+        "filter[kept]"?: components["parameters"]["IndexedKeptFilter"];
+        /** @description Match an owner user ID. */
+        "filter[owners]"?: components["parameters"]["IndexedOwnerFilter"];
+        /** @description Match an attached tag ID. */
+        "filter[tags]"?: components["parameters"]["IndexedTagFilter"];
+        /** @description Match an attached objective ID. */
+        "filter[objective_id]"?: components["schemas"]["IndexedFilterIds"];
+        /** @description Match `dataSource`, taken from the embed source, plugin target, or integration in that order. */
+        "filter[data_source]"?: components["schemas"]["IndexedFilterStrings"];
+        /** @description Match `goalPacing` for the goal with the earliest future end time. Use the string `null` to match metrics with no pacing for that goal. */
+        "filter[goal_pacing][0]"?: components["schemas"]["CurrentStatusFilter"];
+        /** @description Match `hasDashboardSectionMetrics`, indicating an attachment to a dashboard section. */
+        "filter[has_dashboard_section_metrics]"?: components["schemas"]["IndexedFilterFlags"];
+        /** @description Match `isActivelyConnected`. For the public list, a metric linked to a dashboard section qualifies; an objective link alone does not. */
+        "filter[is_actively_connected]"?: components["schemas"]["IndexedFilterFlags"];
+        /**
+         * @description Match an exact stored `createdAt` timestamp. Stored timestamps may
+         *     have more precision than the response. To select by date instead,
+         *     send this range form in place of the exact timestamp:
+         *
+         *     `filter[created_at][0][operator]=range&filter[created_at][0][format]=%25Y-%25m-%25d&filter[created_at][0][value][0]=2026-04-01&filter[created_at][0][value][1]=2026-04-02`
+         *
+         *     The bounds are inclusive and represent midnight UTC at the start
+         *     of each date. Use the next date for the upper bound to cover the
+         *     full preceding day.
+         */
+        "filter[created_at]"?: components["parameters"]["IndexedCreatedAtFilter"];
+        /** @description Set to `range` when filtering `createdAt` by date bounds. */
+        "filter[created_at][0][operator]"?: components["parameters"]["CreatedAtRangeOperator"];
+        /** @description Set to `%Y-%m-%d` when filtering `createdAt` by date bounds. */
+        "filter[created_at][0][format]"?: components["parameters"]["CreatedAtRangeFormat"];
+        /** @description Inclusive midnight UTC bounds for `createdAt`. Supply the range options as well. */
+        "filter[created_at][0][value]"?: components["parameters"]["CreatedAtRangeBounds"];
+        /**
+         * @description Allow records with a null `groupId` alongside grouped records. Either `true` or `false` removes the default group restriction. Other filters and permissions still apply. Omit this parameter to keep the grouped-only default.
+         * @example false
+         */
+        "filter[has_group]"?: components["parameters"]["IncludeUngroupedFilter"];
+        /** @description Search by text similarity across the metric display name, group name, and associated plugin and configuration display names. */
+        "filter[search_text]"?: string;
+        /** @description Match the `isOperatingOutcome` flag. */
+        "filter[is_operating_outcome]"?: components["schemas"]["IndexedFilterFlags"];
+        /** @description Match the effective `isPublic` flag. Supply only one value. Ungrouped metrics count as public if included in the list. */
+        "filter[is_public][0]"?: boolean;
       };
       header?: never;
       path?: never;
@@ -2531,7 +3036,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Metrics in date range */
+      /** @description Metrics matching the request */
       200: {
         headers: {
           [name: string]: unknown;
@@ -2540,6 +3045,7 @@ export interface operations {
           "application/json": components["schemas"]["MetricCollectionResponse"];
         };
       };
+      400: components["responses"]["InvalidFilterObject"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       /** @description Invalid request */
@@ -2684,6 +3190,11 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
+        /**
+         * @description Allow records with a null `groupId` alongside grouped records. Either `true` or `false` removes the default group restriction. Other filters and permissions still apply. Omit this parameter to keep the grouped-only default.
+         * @example false
+         */
+        "filter[has_group]"?: components["parameters"]["IncludeUngroupedFilter"];
       };
       header?: never;
       path?: never;
@@ -2700,6 +3211,7 @@ export interface operations {
           "application/json": components["schemas"]["GoalCollectionResponse"];
         };
       };
+      400: components["responses"]["InvalidFilterObject"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       /** @description Invalid request */
@@ -3344,6 +3856,18 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
+        /** @description Match a record `id`. */
+        "filter[id]"?: components["parameters"]["IndexedIdFilter"];
+        /** @description Omit records with any of these `id` values. Use numeric keys starting at `0`. */
+        "filter[exclude]"?: components["parameters"]["IndexedExcludeFilter"];
+        /** @description Index results always exclude discarded records. A single `false` value yields an empty list; supplying `true` keeps the default scope. */
+        "filter[kept]"?: components["parameters"]["IndexedKeptFilter"];
+        /** @description Match the `icon` returned on the theme. */
+        "filter[icon]"?: {
+          [key: string]: string;
+        };
+        /** @description Search the theme `name` and `description` by text similarity. */
+        "filter[search_text]"?: string;
       };
       header?: never;
       path?: never;
@@ -3360,6 +3884,7 @@ export interface operations {
           "application/json": components["schemas"]["ThemeCollectionResponse"];
         };
       };
+      400: components["responses"]["InvalidFilterObject"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       /** @description Invalid request */
@@ -3502,6 +4027,124 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
+        /** @description Match one or more specific `groupId` values. This filter does not change the default exclusion of records without a group. */
+        "filter[group_id]"?: components["parameters"]["IndexedGroupIdFilter"];
+        /** @description Omit records with any of these `id` values. Use numeric keys starting at `0`. */
+        "filter[exclude]"?: components["parameters"]["IndexedExcludeFilter"];
+        /** @description Match one or more `planImportId` values. */
+        "filter[plan_import_id]"?: components["parameters"]["IndexedPlanImportIdFilter"];
+        /** @description Match the `planImportStage` name. */
+        "filter[plan_import_stage]"?: components["parameters"]["IndexedPlanImportStageFilter"];
+        /** @description Match `hasBlockers`, indicating at least one incomplete blocker. */
+        "filter[has_blockers]"?: components["parameters"]["IndexedHasBlockersFilter"];
+        /** @description Match an owner user ID. */
+        "filter[owners]"?: components["parameters"]["IndexedOwnerFilter"];
+        /** @description Match an attached tag ID. */
+        "filter[tags]"?: components["parameters"]["IndexedTagFilter"];
+        /** @description Match the group of the tactic's parent objective when it differs from the tactic's own group. */
+        "filter[relied_upon_by_group]"?: components["schemas"]["IndexedFilterIds"];
+        /** @description Match the workflow stage of the objective identified by `objectiveId`. */
+        "filter[tactic_parent_stage]"?: {
+          [key: string]: components["schemas"]["ObjectiveStage"];
+        };
+        /** @description Set to `range` and provide the percent-complete bounds to match `(currentValue / targetValue) * 100`. A zero target counts as 0%. */
+        "filter[percent_complete][0][operator]"?: "range";
+        /**
+         * @description Inclusive lower (`0`) and upper (`1`) percent bounds. Put the lower bound first in the query string, then the upper bound. Send a blank upper bound to match all percentages at or above the lower bound. Supply the range operator as well.
+         * @example {
+         *       "0": 50,
+         *       "1": 70
+         *     }
+         */
+        "filter[percent_complete][0][value]"?: {
+          0: number;
+          1: number | "";
+        };
+        /** @description Match the `isChecked` flag. */
+        "filter[is_checked]"?: components["parameters"]["IndexedCheckedFilter"];
+        /**
+         * @description Match the exact `endDate` of the record.
+         * @example {
+         *       "0": "2026-12-31",
+         *       "1": "2027-03-31"
+         *     }
+         */
+        "filter[end_date]"?: components["parameters"]["IndexedEndDateFilter"];
+        /**
+         * @description Match `currentStatus`. The string `null` matches records with no current status.
+         * @example {
+         *       "0": "bad",
+         *       "1": "neutral"
+         *     }
+         */
+        "filter[current_status]"?: components["parameters"]["IndexedCurrentStatusFilter"];
+        /**
+         * @description Match `currentTrend`. The string `null` matches records with no current trend.
+         * @example {
+         *       "0": "up",
+         *       "1": "same"
+         *     }
+         */
+        "filter[current_trend]"?: components["parameters"]["IndexedCurrentTrendFilter"];
+        /**
+         * @description Match the resolution rating returned as `resolution.scale`.
+         * @example {
+         *       "0": 4,
+         *       "1": 5
+         *     }
+         */
+        "filter[performance]"?: components["parameters"]["IndexedPerformanceFilter"];
+        /** @description Match `resolution.wasSuccess`. */
+        "filter[was_success]"?: components["parameters"]["IndexedWasSuccessFilter"];
+        /**
+         * @description Match an exact stored `createdAt` timestamp. Stored timestamps may
+         *     have more precision than the response. To select by date instead,
+         *     send this range form in place of the exact timestamp:
+         *
+         *     `filter[created_at][0][operator]=range&filter[created_at][0][format]=%25Y-%25m-%25d&filter[created_at][0][value][0]=2026-04-01&filter[created_at][0][value][1]=2026-04-02`
+         *
+         *     The bounds are inclusive and represent midnight UTC at the start
+         *     of each date. Use the next date for the upper bound to cover the
+         *     full preceding day.
+         */
+        "filter[created_at]"?: components["parameters"]["IndexedCreatedAtFilter"];
+        /** @description Set to `range` when filtering `createdAt` by date bounds. */
+        "filter[created_at][0][operator]"?: components["parameters"]["CreatedAtRangeOperator"];
+        /** @description Set to `%Y-%m-%d` when filtering `createdAt` by date bounds. */
+        "filter[created_at][0][format]"?: components["parameters"]["CreatedAtRangeFormat"];
+        /** @description Inclusive midnight UTC bounds for `createdAt`. Supply the range options as well. */
+        "filter[created_at][0][value]"?: components["parameters"]["CreatedAtRangeBounds"];
+        /**
+         * @description Match an exact stored `lastUpdateProvidedAt` timestamp. Stored timestamps
+         *     may have more precision than the response. Use the same date range
+         *     syntax as `filter[created_at]`, replacing `created_at` with
+         *     `last_update_provided_at`, to select by date.
+         */
+        "filter[last_update_provided_at]"?: components["parameters"]["IndexedLastUpdateFilter"];
+        /** @description Set to `range` when filtering `lastUpdateProvidedAt` by date bounds. */
+        "filter[last_update_provided_at][0][operator]"?: components["parameters"]["LastUpdateRangeOperator"];
+        /** @description Set to `%Y-%m-%d` when filtering `lastUpdateProvidedAt` by date bounds. */
+        "filter[last_update_provided_at][0][format]"?: components["parameters"]["LastUpdateRangeFormat"];
+        /** @description Inclusive midnight UTC bounds for `lastUpdateProvidedAt`. Supply the range options as well. */
+        "filter[last_update_provided_at][0][value]"?: components["parameters"]["LastUpdateRangeBounds"];
+        /**
+         * @description Allow records with a null `groupId` alongside grouped records. Either `true` or `false` removes the default group restriction. Other filters and permissions still apply. Omit this parameter to keep the grouped-only default.
+         * @example false
+         */
+        "filter[has_group]"?: components["parameters"]["IncludeUngroupedFilter"];
+        /** @description Search the tactic `name` by text similarity. */
+        "filter[search_text]"?: string;
+        /** @description Match the parent `objectiveId`. */
+        "filter[objective_id]"?: components["schemas"]["IndexedFilterIds"];
+        /**
+         * @description Match any number of tactic lifecycle stages. Use numeric keys starting at `0`; for example, `0: Active` and `1: Closed`.
+         * @example {
+         *       "0": "Active",
+         *       "1": "Closed",
+         *       "2": "Active"
+         *     }
+         */
+        "filter[lifecycle_stage]"?: components["schemas"]["IndexedTacticLifecycleStageFilter"];
       };
       header?: never;
       path?: never;
@@ -3518,6 +4161,7 @@ export interface operations {
           "application/json": components["schemas"]["TacticCollectionResponse"];
         };
       };
+      400: components["responses"]["InvalidFilterObject"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       /** @description Invalid request */
@@ -3786,6 +4430,8 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
+        /** @description Match a case-insensitive literal substring of `name`. */
+        "filter[name]"?: components["parameters"]["NameContainsFilter"];
       };
       header?: never;
       path?: never;
@@ -3802,6 +4448,7 @@ export interface operations {
           "application/json": components["schemas"]["GroupCollectionResponse"];
         };
       };
+      400: components["responses"]["InvalidFilterObject"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       /** @description Invalid request */
@@ -3942,9 +4589,9 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
-        /** @description Include items on the objective, with or without a tactic */
+        /** @description Match `objectiveId` on items with or without a tactic. */
         "filter[objective_id]"?: components["parameters"]["ObjectiveIdFilter"];
-        /** @description Include only items linked to the tactic */
+        /** @description Match `tacticId` on items linked to the tactic. */
         "filter[tactic_id]"?: components["parameters"]["TacticIdFilter"];
       };
       header?: never;
@@ -4067,9 +4714,9 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
-        /** @description Include items on the objective, with or without a tactic */
+        /** @description Match `objectiveId` on items with or without a tactic. */
         "filter[objective_id]"?: components["parameters"]["ObjectiveIdFilter"];
-        /** @description Include only items linked to the tactic */
+        /** @description Match `tacticId` on items linked to the tactic. */
         "filter[tactic_id]"?: components["parameters"]["TacticIdFilter"];
       };
       header?: never;
@@ -4499,13 +5146,15 @@ export interface operations {
         /** @description Field to sort by (e.g. name, created_at, resource) */
         "sort[field]"?: string;
         /** @description Sort direction */
-        "sort[direction]"?: "asc" | "desc";
+        "sort[direction]"?: components["schemas"]["SortDirection"];
         /** @description Filter by resource type (e.g. objectives, metrics, tactics) */
         "filter[resource]"?: string;
         /** @description Filter by visibility */
         "filter[is_public]"?: boolean;
-        /** @description Filter by name (case-insensitive partial match) */
-        "filter[name]"?: string;
+        /** @description Match a case-insensitive literal substring of `name`. */
+        "filter[name]"?: components["parameters"]["NameContainsFilter"];
+        /** @description Match the saved view owner's `userId`. Existing visibility rules still apply. */
+        "filter[user_id]"?: number;
       };
       header?: never;
       path?: never;
@@ -4522,6 +5171,7 @@ export interface operations {
           "application/json": components["schemas"]["SavedViewCollectionResponse"];
         };
       };
+      400: components["responses"]["InvalidFilterObject"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       /** @description Invalid request */
@@ -4665,6 +5315,26 @@ export interface operations {
         "page[page]": components["parameters"]["PagePageParam"];
         /** @description Number of records per page. Maximum 500. */
         "page[limit]": components["parameters"]["PageLimitParam"];
+        /** @description Omit records with any of these `id` values. Use numeric keys starting at `0`. */
+        "filter[exclude]"?: components["parameters"]["IndexedExcludeFilter"];
+        /** @description Match the user's `source`. */
+        "filter[source]"?: components["schemas"]["IndexedFilterStrings"];
+        /** @description Match the creator user ID returned as `createdBy`. */
+        "filter[created_by]"?: components["schemas"]["IndexedFilterIds"];
+        /** @description Match the user's `role` in the API token organization. */
+        "filter[role]"?: components["schemas"]["IndexedFilterUserRoles"];
+        /** @description Match group membership by ID. */
+        "filter[groups]"?: components["schemas"]["IndexedFilterIds"];
+        /** @description Match plan membership by ID. */
+        "filter[plans]"?: components["schemas"]["IndexedFilterIds"];
+        /** @description Match the numeric `microsoftConnectionId`. This parameter takes connection IDs. */
+        "filter[has_microsoft_connection]"?: components["schemas"]["IndexedFilterIds"];
+        /** @description Match the `apiOnly` flag. */
+        "filter[api_only]"?: components["schemas"]["IndexedFilterFlags"];
+        /** @description Match `hasLoggedIn`, which is true if `lastLogin` is present. */
+        "filter[has_logged_in]"?: components["schemas"]["IndexedFilterFlags"];
+        /** @description Search `firstName`, `lastName`, `email`, or `title` by text similarity. */
+        "filter[search_text]"?: string;
       };
       header?: never;
       path?: never;
@@ -4681,6 +5351,7 @@ export interface operations {
           "application/json": components["schemas"]["UserCollectionResponse"];
         };
       };
+      400: components["responses"]["InvalidFilterObject"];
       401: components["responses"]["UnauthorizedResponse"];
       403: components["responses"]["ForbiddenResponse"];
       /** @description Invalid request */

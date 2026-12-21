@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import packageJson from "../package.json" with { type: "json" };
 import { ElateClient, ElateApiError } from "../src";
+import { dateRangePaginationQuery, filterQuery } from "../src/resources/base";
 import type {
   Blocker,
   BlockerUpdateRequest,
@@ -69,6 +70,117 @@ const deliveryRecord = {
 describe("ElateClient", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("serializes scalar, indexed, and nested filter query parameters", () => {
+    expect(
+      filterQuery({
+        "filter[search_text]": "new customer",
+        "filter[lifecycle_stage]": { 0: "Draft", 1: "Active" },
+        "filter[created_at][0][operator]": "range",
+        "filter[created_at][0][value]": { 0: "2026-04-01" },
+        "filter[omitted]": undefined,
+      }),
+    ).toEqual({
+      "filter[search_text]": "new customer",
+      "filter[lifecycle_stage][0]": "Draft",
+      "filter[lifecycle_stage][1]": "Active",
+      "filter[created_at][0][operator]": "range",
+      "filter[created_at][0][value][0]": "2026-04-01",
+    });
+  });
+
+  it("combines filters with date range and pagination query parameters", () => {
+    expect({
+      ...dateRangePaginationQuery({
+        start: "2026-01-01",
+        end: "2026-03-31",
+        page: 2,
+        limit: 25,
+      }),
+      ...filterQuery({ "filter[lifecycle_stage]": { 0: "Draft" } }),
+    }).toEqual({
+      start: "2026-01-01",
+      end: "2026-03-31",
+      "page[page]": 2,
+      "page[limit]": 25,
+      "filter[lifecycle_stage][0]": "Draft",
+    });
+  });
+
+  it("forwards filters across all indexed list resource families", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+      jsonResponse({
+        entity: "records",
+        results: [],
+        metadata: { page: 0, limit: 10 },
+      }),
+    );
+    const client = new ElateClient({
+      baseUrl: "https://api.goelate.com",
+      apiKey: "test-key",
+      fetch,
+    });
+    const page = { page: 0, limit: 10 };
+    const range = { ...page, start: "2026-01-01", end: "2026-03-31" };
+
+    await client.objectives.list({
+      ...range,
+      filters: {
+        "filter[lifecycle_stage]": {
+          0: "Draft",
+          1: "Active",
+          2: "Closed",
+          3: "Draft",
+        },
+      },
+    });
+    await client.metrics.list({
+      ...range,
+      filters: { "filter[has_group]": false },
+    });
+    await client.goals.list({
+      ...range,
+      filters: { "filter[has_group]": false },
+    });
+    await client.themes.list({
+      ...range,
+      filters: { "filter[search_text]": "strategy" },
+    });
+    await client.tactics.list({
+      ...range,
+      filters: {
+        "filter[lifecycle_stage]": {
+          0: "Closed",
+          1: "Active",
+          2: "Closed",
+        },
+      },
+    });
+    await client.groups.list({
+      ...page,
+      filters: { "filter[name]": "Product" },
+    });
+    await client.savedViews.list({
+      ...page,
+      filters: { "filter[user_id]": 7 },
+    });
+    await client.users.list({
+      ...page,
+      filters: { "filter[role]": { 0: "owner" } },
+    });
+
+    const urls = vi.mocked(fetch).mock.calls.map(([url]) => url);
+    expect(urls).toEqual([
+      "https://api.goelate.com/api/v1/objectives?start=2026-01-01&end=2026-03-31&page%5Bpage%5D=0&page%5Blimit%5D=10&filter%5Blifecycle_stage%5D%5B0%5D=Draft&filter%5Blifecycle_stage%5D%5B1%5D=Active&filter%5Blifecycle_stage%5D%5B2%5D=Closed&filter%5Blifecycle_stage%5D%5B3%5D=Draft",
+      "https://api.goelate.com/api/v1/metrics?start=2026-01-01&end=2026-03-31&page%5Bpage%5D=0&page%5Blimit%5D=10&filter%5Bhas_group%5D=false",
+      "https://api.goelate.com/api/v1/goals?start=2026-01-01&end=2026-03-31&page%5Bpage%5D=0&page%5Blimit%5D=10&filter%5Bhas_group%5D=false",
+      "https://api.goelate.com/api/v1/themes?page%5Bpage%5D=0&page%5Blimit%5D=10&filter%5Bsearch_text%5D=strategy",
+      "https://api.goelate.com/api/v1/tactics?start=2026-01-01&end=2026-03-31&page%5Bpage%5D=0&page%5Blimit%5D=10&filter%5Blifecycle_stage%5D%5B0%5D=Closed&filter%5Blifecycle_stage%5D%5B1%5D=Active&filter%5Blifecycle_stage%5D%5B2%5D=Closed",
+      "https://api.goelate.com/api/v1/groups?page%5Bpage%5D=0&page%5Blimit%5D=10&filter%5Bname%5D=Product",
+      "https://api.goelate.com/api/v1/saved_views?page%5Bpage%5D=0&page%5Blimit%5D=10&filter%5Buser_id%5D=7",
+      "https://api.goelate.com/api/v1/users?page%5Bpage%5D=0&page%5Blimit%5D=10&filter%5Brole%5D%5B0%5D=owner",
+    ]);
   });
 
   it.each(["blockers", "steps"] as const)(

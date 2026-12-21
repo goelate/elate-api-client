@@ -5,6 +5,47 @@ import type {
 } from "../types";
 import type { ElateRequestExecutor, QueryParams } from "../request";
 
+/** Filter fields before conversion to Elate's bracketed query parameter names. */
+export type FilterParams = object;
+
+/** Converts filter values to the bracketed query names expected by the API. */
+export function filterQuery(filters: FilterParams = {}): QueryParams {
+  const query: QueryParams = {};
+
+  for (const [field, value] of Object.entries(filters)) {
+    flattenFilterValue(query, field, value);
+  }
+
+  return query;
+}
+
+function flattenFilterValue(
+  query: QueryParams,
+  key: string,
+  value: unknown,
+): void {
+  if (value === null || value === undefined) return;
+  if (Array.isArray(value)) {
+    value.forEach((item, index) =>
+      flattenFilterValue(query, `${key}[${index}]`, item),
+    );
+    return;
+  }
+  if (typeof value === "object") {
+    for (const [nestedKey, nestedValue] of Object.entries(value)) {
+      flattenFilterValue(query, `${key}[${nestedKey}]`, nestedValue);
+    }
+    return;
+  }
+  if (
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  ) {
+    query[key] = value;
+  }
+}
+
 /** Shared non-list CRUD methods for resources backed by a single collection path. */
 class CrudResourceBase<TResponse, TCreateRequest, TUpdateRequest> {
   constructor(
@@ -47,12 +88,16 @@ export class DateRangeCrudResource<
   TUpdateRequest,
   TListParams extends Partial<DateRangePaginationParams> =
     DateRangePaginationParams,
+  TFilters extends object = FilterParams,
 > extends CrudResourceBase<TResponse, TCreateRequest, TUpdateRequest> {
-  list(params: TListParams): Promise<TCollection> {
+  list(params: TListParams & { filters?: TFilters }): Promise<TCollection> {
     return this.request<TCollection>({
       method: "GET",
       path: this.path,
-      query: dateRangePaginationQuery(params as DateRangePaginationParams),
+      query: {
+        ...dateRangePaginationQuery(params as DateRangePaginationParams),
+        ...filterQuery(params.filters),
+      },
     });
   }
 }
@@ -63,6 +108,7 @@ export function createDateRangeResource<
   TResponse,
   TCreateRequest,
   TUpdateRequest,
+  TFilters extends object = FilterParams,
 >(
   path: string,
 ): new (
@@ -71,13 +117,17 @@ export function createDateRangeResource<
   TCollection,
   TResponse,
   TCreateRequest,
-  TUpdateRequest
+  TUpdateRequest,
+  DateRangePaginationParams,
+  TFilters
 > {
   return class extends DateRangeCrudResource<
     TCollection,
     TResponse,
     TCreateRequest,
-    TUpdateRequest
+    TUpdateRequest,
+    DateRangePaginationParams,
+    TFilters
   > {
     constructor(request: ElateRequestExecutor) {
       super(request, path);
@@ -92,9 +142,15 @@ export class PaginatedCrudResource<
   TCreateRequest,
   TUpdateRequest,
   TListParams extends Partial<PaginationParams> = PaginationParams,
+  TFilters extends object = FilterParams,
 > extends CrudResourceBase<TResponse, TCreateRequest, TUpdateRequest> {
-  list(params: TListParams): Promise<TCollection> {
-    return listPaginated<TCollection>(this.request, this.path, params);
+  list(params: TListParams & { filters?: TFilters }): Promise<TCollection> {
+    return listPaginated<TCollection>(
+      this.request,
+      this.path,
+      params,
+      params.filters,
+    );
   }
 }
 
@@ -104,6 +160,7 @@ export function createPaginatedResource<
   TResponse,
   TCreateRequest,
   TUpdateRequest,
+  TFilters extends object = FilterParams,
 >(
   path: string,
 ): new (
@@ -112,13 +169,17 @@ export function createPaginatedResource<
   TCollection,
   TResponse,
   TCreateRequest,
-  TUpdateRequest
+  TUpdateRequest,
+  PaginationParams,
+  TFilters
 > {
   return class extends PaginatedCrudResource<
     TCollection,
     TResponse,
     TCreateRequest,
-    TUpdateRequest
+    TUpdateRequest,
+    PaginationParams,
+    TFilters
   > {
     constructor(request: ElateRequestExecutor) {
       super(request, path);
@@ -131,11 +192,15 @@ export function listPaginated<TCollection>(
   request: ElateRequestExecutor,
   path: string,
   params: Partial<PaginationParams>,
+  filters?: FilterParams,
 ): Promise<TCollection> {
   return request<TCollection>({
     method: "GET",
     path,
-    query: paginationQuery(params),
+    query: {
+      ...paginationQuery(params),
+      ...filterQuery(filters),
+    },
   });
 }
 

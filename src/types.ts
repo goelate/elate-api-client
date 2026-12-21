@@ -1,4 +1,4 @@
-import type { components } from "./generated/schema";
+import type { components, operations } from "./generated/schema";
 import type { ElateRequestConfig } from "./request";
 
 /** Options accepted by `new ElateClient(...)`. */
@@ -25,6 +25,18 @@ export interface SortParams {
   sortField?: string;
   sortDirection?: "asc" | "desc";
 }
+
+type ListQuery<Operation extends keyof operations> =
+  operations[Operation]["parameters"]["query"];
+
+/** Generated API filter query fields for a list operation. */
+export type ListFilterParams<Operation extends keyof operations> = Partial<{
+  [
+    Key in keyof ListQuery<Operation> as Key extends `filter[${string}`
+      ? Key
+      : never
+  ]: ListQuery<Operation>[Key];
+}>;
 
 /** Generated model and payload aliases exported as stable package types. */
 export type Owner = components["schemas"]["Owner"];

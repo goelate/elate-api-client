@@ -16,6 +16,7 @@ describe("objective and tactic response types", () => {
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-01T00:00:00Z",
       completedAt: "2026-03-31T12:00:00Z",
+      lifecycleStage: "Closed",
       resolution,
     };
     const tactic: Tactic = {
@@ -25,10 +26,13 @@ describe("objective and tactic response types", () => {
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-01T00:00:00Z",
       completedAt: null,
+      lifecycleStage: "Active",
       resolution: null,
     };
 
     expect(objective.resolution?.wasSuccess).toBe(true);
+    expect(objective.lifecycleStage).toBe("Closed");
     expect(tactic.completedAt).toBeNull();
+    expect(tactic.lifecycleStage).toBe("Active");
   });
 });

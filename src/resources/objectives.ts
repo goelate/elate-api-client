@@ -4,6 +4,7 @@ import type {
   ObjectiveCreateRequest,
   ObjectiveResponse,
   ObjectiveUpdateRequest,
+  ListFilterParams,
 } from "../types";
 
 /** Objectives endpoints. List requests require a date range and pagination. */
@@ -11,7 +12,8 @@ export const ObjectivesResource = createDateRangeResource<
   ObjectiveCollectionResponse,
   ObjectiveResponse,
   ObjectiveCreateRequest,
-  ObjectiveUpdateRequest
+  ObjectiveUpdateRequest,
+  ListFilterParams<"listObjectives">
 >("/api/v1/objectives");
 
 export type ObjectivesResource = InstanceType<typeof ObjectivesResource>;
