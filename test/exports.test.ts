@@ -5,6 +5,7 @@ import type {
   BlockerUpdateRequest,
   ListBlockersParams,
   ListStepsParams,
+  ObjectiveRelationshipCreateRequest,
   StepCreateRequest,
   StepUpdateRequest,
 } from "../src";
@@ -33,6 +34,20 @@ describe("public exports", () => {
     >();
     expectTypeOf<StepUpdateRequest["step"]["tactic_id"]>().toEqualTypeOf<
       number | null | undefined
+    >();
+  });
+
+  it("exports the objective relationship create request", () => {
+    expectTypeOf<
+      Parameters<ElateClient["objectiveRelationships"]["create"]>[1]
+    >().toEqualTypeOf<{
+      objective_relationship: {
+        from_objective_id: number;
+        to_objective_id: number;
+      };
+    }>();
+    expectTypeOf<ObjectiveRelationshipCreateRequest>().toEqualTypeOf<
+      Parameters<ElateClient["objectiveRelationships"]["create"]>[1]
     >();
   });
 });

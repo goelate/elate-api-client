@@ -130,6 +130,56 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/objectives/{objective_id}/objective_relationships": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveRelationshipObjectiveId"];
+      };
+      cookie?: never;
+    };
+    /**
+     * List objective relationships
+     * @description Returns relationships where the path objective is either the `from_objective_id` or `to_objective_id`. Only relationships visible to the caller are returned.
+     */
+    get: operations["listObjectiveRelationships"];
+    put?: never;
+    /**
+     * Create an objective relationship
+     * @description Both endpoint IDs must identify active objectives in the token organization that the caller can read, and one endpoint must match the path objective. Created relationships always use the `tag` type; `relationship_type` is not accepted in the request payload.
+     */
+    post: operations["createObjectiveRelationship"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/objectives/{objective_id}/objective_relationships/{objective_relationship_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveRelationshipObjectiveId"];
+        /** @description ID of the objective relationship record. */
+        objective_relationship_id: components["parameters"]["ObjectiveRelationshipId"];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove an objective relationship
+     * @description Removes the relationship identified by its relationship ID, not either objective ID.
+     */
+    delete: operations["removeObjectiveRelationship"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/metrics": {
     parameters: {
       query?: never;
@@ -1731,6 +1781,32 @@ export interface components {
       results: components["schemas"]["ObjectiveMetric"][];
       metadata: components["schemas"]["PaginationMetadata"];
     };
+    ObjectiveRelationshipCreateRequest: {
+      objective_relationship: {
+        from_objective_id: number;
+        to_objective_id: number;
+      };
+    };
+    ObjectiveRelationship: {
+      id: number;
+      fromObjectiveId: number;
+      toObjectiveId: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ObjectiveRelationshipResponse: {
+      /** @enum {string} */
+      entity: "objective_relationships";
+      results: components["schemas"]["ObjectiveRelationship"];
+    };
+    ObjectiveRelationshipCollectionResponse: {
+      /** @enum {string} */
+      entity: "objective_relationships";
+      results: components["schemas"]["ObjectiveRelationship"][];
+      metadata: components["schemas"]["PaginationMetadata"];
+    };
     OwnerCreateRequest: {
       owner: {
         user_id: number;
@@ -2241,6 +2317,22 @@ export interface components {
         "application/json": components["schemas"]["ValidationErrorEnvelope"];
       };
     };
+    /** @description Objective or relationship is missing, discarded, unrelated to the path objective, or outside the token organization */
+    ObjectiveRelationshipNotFound: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content?: never;
+    };
+    /** @description Invalid relationship attributes, endpoint IDs, relationship type, or pagination */
+    ObjectiveRelationshipValidationError: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        "application/json": components["schemas"]["ValidationErrorEnvelope"];
+      };
+    };
     /** @description Visible owners in the token organization */
     OwnerListResponse: {
       headers: {
@@ -2449,6 +2541,9 @@ export interface components {
     OAuthClientId: string;
     OAuthRedirectUri: string;
     ObjectiveMetricObjectiveId: number;
+    ObjectiveRelationshipObjectiveId: number;
+    /** @description ID of the objective relationship record. */
+    ObjectiveRelationshipId: number;
     OwnerParentId: number;
     /** @description User ID of the owner, not the relationship ID. */
     OwnerUserId: number;
@@ -2965,6 +3060,106 @@ export interface operations {
       403: components["responses"]["ForbiddenResponse"];
       404: components["responses"]["ObjectiveMetricNotFound"];
       422: components["responses"]["ObjectiveMetricValidationError"];
+    };
+  };
+  listObjectiveRelationships: {
+    parameters: {
+      query: {
+        /** @description Zero-based page number. */
+        "page[page]": components["parameters"]["PagePageParam"];
+        /** @description Number of records per page. Maximum 500. */
+        "page[limit]": components["parameters"]["PageLimitParam"];
+      };
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveRelationshipObjectiveId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Paginated visible objective relationships */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObjectiveRelationshipCollectionResponse"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ObjectiveRelationshipNotFound"];
+      422: components["responses"]["ObjectiveRelationshipValidationError"];
+    };
+  };
+  createObjectiveRelationship: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveRelationshipObjectiveId"];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ObjectiveRelationshipCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Objective relationship created */
+      201: {
+        headers: {
+          /** @description Canonical nested objective relationship URL. */
+          Location?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObjectiveRelationshipResponse"];
+        };
+      };
+      /** @description Invalid objective relationship payload */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorMessage"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ObjectiveRelationshipNotFound"];
+      422: components["responses"]["ObjectiveRelationshipValidationError"];
+    };
+  };
+  removeObjectiveRelationship: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        objective_id: components["parameters"]["ObjectiveRelationshipObjectiveId"];
+        /** @description ID of the objective relationship record. */
+        objective_relationship_id: components["parameters"]["ObjectiveRelationshipId"];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Objective relationship removed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EntityDeleteResponse"];
+        };
+      };
+      401: components["responses"]["UnauthorizedResponse"];
+      403: components["responses"]["ForbiddenResponse"];
+      404: components["responses"]["ObjectiveRelationshipNotFound"];
+      422: components["responses"]["ObjectiveRelationshipValidationError"];
     };
   };
   listMetrics: {
