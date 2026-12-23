@@ -1731,6 +1731,32 @@ export interface components {
       results: components["schemas"]["ObjectiveMetric"][];
       metadata: components["schemas"]["PaginationMetadata"];
     };
+    ObjectiveRelationshipCreateRequest: {
+      objective_relationship: {
+        from_objective_id: number;
+        to_objective_id: number;
+      };
+    };
+    ObjectiveRelationship: {
+      id: number;
+      fromObjectiveId: number;
+      toObjectiveId: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    ObjectiveRelationshipResponse: {
+      /** @enum {string} */
+      entity: "objective_relationships";
+      results: components["schemas"]["ObjectiveRelationship"];
+    };
+    ObjectiveRelationshipCollectionResponse: {
+      /** @enum {string} */
+      entity: "objective_relationships";
+      results: components["schemas"]["ObjectiveRelationship"][];
+      metadata: components["schemas"]["PaginationMetadata"];
+    };
     OwnerCreateRequest: {
       owner: {
         user_id: number;
