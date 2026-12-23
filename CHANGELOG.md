@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- Add filter definitions for all Index endpoints to the API client
+- Add lifecycle stage support to the API client
+
 ## 1.5.0
 
 - Add blockers and steps to the API client

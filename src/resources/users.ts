@@ -4,6 +4,7 @@ import type {
   UserCreateRequest,
   UserResponse,
   UserUpdateRequest,
+  ListFilterParams,
 } from "../types";
 
 /** Users endpoints. List requests require pagination only. */
@@ -11,7 +12,8 @@ export const UsersResource = createPaginatedResource<
   UserCollectionResponse,
   UserResponse,
   UserCreateRequest,
-  UserUpdateRequest
+  UserUpdateRequest,
+  ListFilterParams<"listUsers">
 >("/api/v1/users");
 
 export type UsersResource = InstanceType<typeof UsersResource>;

@@ -1,15 +1,17 @@
-import { PaginatedCrudResource, paginationQuery } from "./base";
+import { PaginatedCrudResource, filterQuery, paginationQuery } from "./base";
 import type {
   PaginationParams,
   SavedViewCollectionResponse,
   SavedViewCreateRequest,
   SavedViewResponse,
   SavedViewUpdateRequest,
+  ListFilterParams,
 } from "../types";
 import type { ElateRequestExecutor } from "../request";
 
 /** Query parameters for listing saved views. */
 export interface ListSavedViewsParams extends Partial<PaginationParams> {
+  filters?: ListFilterParams<"listSavedViews">;
   sortField?: string;
   sortDirection?: "asc" | "desc";
   /** Filter by saved view resource type, for example `objectives` or `metrics`. */
@@ -51,6 +53,7 @@ export class SavedViewsResource extends PaginatedCrudResource<
         "filter[resource]": params.resource,
         "filter[is_public]": params.isPublic,
         "filter[name]": params.name,
+        ...filterQuery(params.filters),
       },
     });
   }
