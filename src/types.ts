@@ -61,6 +61,15 @@ export type ObjectiveMetricResponse =
 export type ObjectiveMetricCollectionResponse =
   components["schemas"]["ObjectiveMetricCollectionResponse"];
 
+export type ObjectiveRelationship =
+  components["schemas"]["ObjectiveRelationship"];
+export type ObjectiveRelationshipCreateRequest =
+  components["schemas"]["ObjectiveRelationshipCreateRequest"];
+export type ObjectiveRelationshipResponse =
+  components["schemas"]["ObjectiveRelationshipResponse"];
+export type ObjectiveRelationshipCollectionResponse =
+  components["schemas"]["ObjectiveRelationshipCollectionResponse"];
+
 export type Objective = components["schemas"]["Objective"];
 export type ObjectiveCreateRequest =
   components["schemas"]["ObjectiveCreateRequest"];

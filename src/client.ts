@@ -6,6 +6,7 @@ import { GoalsResource } from "./resources/goals";
 import { GroupsResource } from "./resources/groups";
 import { MetricsResource } from "./resources/metrics";
 import { ObjectiveMetricsResource } from "./resources/objective-metrics";
+import { ObjectiveRelationshipsResource } from "./resources/objective-relationships";
 import { ObjectivesResource } from "./resources/objectives";
 import { OwnersResource } from "./resources/owners";
 import { ReportsResource } from "./resources/reports";
@@ -30,6 +31,8 @@ export class ElateClient {
   readonly objectives: ObjectivesResource;
   /** Metrics attached to objectives. */
   readonly objectiveMetrics: ObjectiveMetricsResource;
+  /** Relationships attached to objectives. */
+  readonly objectiveRelationships: ObjectiveRelationshipsResource;
   /** Owner relationship API methods for objectives, metrics, and tactics. */
   readonly owners: OwnersResource;
   /** Organization tag API methods. */
@@ -82,6 +85,7 @@ export class ElateClient {
 
     this.objectives = new ObjectivesResource(request);
     this.objectiveMetrics = new ObjectiveMetricsResource(request);
+    this.objectiveRelationships = new ObjectiveRelationshipsResource(request);
     this.owners = new OwnersResource(request);
     this.tags = new TagsResource(request);
     this.entityTags = new EntityTagsResource(request);

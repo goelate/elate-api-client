@@ -4,6 +4,7 @@
 
 - Add filter definitions for all Index endpoints to the API client
 - Add lifecycle stage support to the API client
+- Add objective relationship support to the API client
 
 ## 1.5.0
 

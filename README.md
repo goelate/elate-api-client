@@ -86,6 +86,7 @@ The client exposes these resource groups:
 
 - `objectives`
 - `objectiveMetrics`
+- `objectiveRelationships`
 - `metrics`
 - `goals`
 - `comments`
